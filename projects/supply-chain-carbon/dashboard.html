@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bavaria Supply Chain ESG — EU CBAM, CSRD Scope 3 &amp; LkSG IS</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald);
+    }
+    h1 { margin: 2px 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .view-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .view-switch button {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .view-switch button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 28px 56px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      margin-bottom: 18px;
+    }
+    .sim-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .sim-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    input[type="range"] { width: 220px; accent-color: var(--emerald); cursor: pointer; }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .bar-list { display: flex; flex-direction: column; gap: 12px; }
+    .bar-item { display: grid; grid-template-columns: 185px 1fr 90px; gap: 12px; align-items: center; font-size: 13px; }
+    .track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+    .reg-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .reg-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+    .reg-box strong { color: var(--emerald); }
+    select, input[type="number"] {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .table-wrap { overflow-x: auto; max-height: 440px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface); position: sticky; top: 0; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .flow-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .flow-col { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .flow-step { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-top: 8px; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    .calc-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .calc-result { background: var(--emerald-soft); border-left: 4px solid var(--emerald); border-radius: 8px; padding: 12px 14px; font-size: 13px; }
+    @media (max-width: 900px) {
+      .kpis, .grid-2, .flow-compare, .calc-grid { grid-template-columns: 1fr; }
+      .bar-item { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .years { display:flex; align-items:flex-end; gap:8px; height:170px; }
+    .years > div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:11px; height:100%; }
+    .pair { display:flex; gap:3px; align-items:flex-end; width:100%; height:130px; }
+    .pair i { flex:1; border-radius:3px 3px 0 0; min-height:1px; }
+    .note { border-left:4px solid var(--amber); background:var(--amber-soft); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:18px; }
+  </style>
+</head>
+<body><a id="site-back" href="./" style="display:block;background:#15181d;color:#fff;font:600 15px/1.3 system-ui;padding:13px 20px;text-decoration:none">← Back to the project page</a><script>if(self!==top)document.getElementById("site-back").remove()</script>
+  <div class="topbar"><div class="topbar-inner">
+    <div>
+      <div class="eyebrow">Supply chain information system · Bavarian automotive</div>
+      <h1>CBAM, Scope 3 &amp; LkSG supplier cockpit</h1>
+      <p class="sub">What does CBAM cost this portfolio each year to 2034, and how much more may a low-carbon EU supplier charge?</p>
+    </div>
+    <div class="view-switch">
+      <button class="active" data-view="overview">Model &amp; suppliers</button>
+      <button data-view="process">Process, RACI &amp; calculator</button>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div id="view-overview" class="view active">
+      <div class="note"><strong>Synthetic portfolio.</strong> The 16 suppliers and their CO2 intensities are invented. CBAM rules and the certificate price are sourced (docs/05). The certificate price is held constant to 2034.</div>
+      <div class="card"><div class="sim-row">
+        <div class="sim-controls"><label for="shift"><strong>Non-EU volume moved to EU suppliers</strong></label>
+          <input id="shift" type="range" min="0" max="100" step="10" value="60" /><strong id="shiftL" style="min-width:45px"></strong></div>
+        <div class="sim-controls">
+          <label><input id="verified" type="checkbox" checked /> Verified emission data</label>
+          <label>Supplier CO2 improvement delivered <select id="decarb"><option value="0">0%</option><option value="50">50%</option><option value="100">100%</option></select></label>
+          <label>Year <select id="year"></select></label>
+        </div>
+      </div></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h2>CBAM cost by year (€ thousand)</h2><span class="sub"><b style="color:var(--amber)">■</b> today's sourcing <b style="color:var(--emerald)">■</b> your settings</span></div><div class="years" id="years"></div></div>
+        <div class="card"><div class="card-head"><h2>How to read this</h2></div><div class="reg-grid">
+          <div class="reg-box"><strong>CBAM is not charged on every tonne of CO2 yet.</strong> In 2026 importers deduct 97.5% of an EU benchmark. The deduction reaches zero in 2034.</div>
+          <div class="reg-box"><strong>Unverified data costs money.</strong> Default values carry a mark-up. Verifying supplier data is the lever the information system controls directly.</div>
+          <div class="reg-box"><strong>Moving volume is a price question.</strong> It pays only while the EU supplier's extra price per tonne stays below the break-even premium.</div>
+        </div></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Suppliers today</h2>
+        <select id="filter"><option value="ALL">All suppliers</option><option value="CBAM">Under CBAM</option><option value="DATA">No verified emission data</option><option value="GAP">LkSG audit gap</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Country · material</th><th>Volume</th><th>tCO2e / t</th><th id="costH">CBAM cost</th><th>Emission data</th><th>LkSG audit</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    </div>
+    <div id="view-process" class="view">
+      <div class="card"><div class="card-head"><h2>Procurement process: today and target</h2></div><div class="flow-compare">
+        <div class="flow-col"><strong style="color:var(--red)">As-Is: price-only sourcing</strong>
+          <div class="flow-step">1. The ERP awards orders on unit price.</div>
+          <div class="flow-step">2. <span data-s="nodata"></span> non-EU suppliers have no verified emission data, so default values with a mark-up apply.</div>
+          <div class="flow-step">3. <span data-s="gaps"></span> suppliers have an open LkSG audit gap.</div>
+          <div class="flow-step">4. The CBAM cost (<span data-s="cost26"></span> in 2026, <span data-s="cost34"></span> in 2034) becomes visible after import.</div></div>
+        <div class="flow-col"><strong style="color:var(--green)">To-Be: check before the order</strong>
+          <div class="flow-step">1. A gate asks for verified emissions and audit status before the order.</div>
+          <div class="flow-step">2. The ERP compares price plus CBAM cost for each supplier.</div>
+          <div class="flow-step">3. Volume moves only if the EU premium is below break-even (<span data-s="prem26"></span>/t in 2026).</div>
+          <div class="flow-step">4. Closing the audit gaps is a process target, not a model result.</div></div>
+      </div></div>
+      <div class="card">
+        <div class="card-head"><h2>5-Party Supply Chain ESG RACI Matrix</h2></div>
+        <table>
+          <thead><tr><th>Stakeholder</th><th>Role</th><th>IS Responsibility</th><th>RACI</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Strategic Procurement</strong></td><td>Volume awards &amp; dual-sourcing</td><td>Accountable for landed cost + CBAM</td><td><span class="pill pill-red">A / R</span></td></tr>
+            <tr><td><strong>Sustainability / CSRD Office</strong></td><td>ESRS E1-6 Scope 3 reporting</td><td>Validates primary CO2e data share</td><td><span class="pill pill-amber">R</span></td></tr>
+            <tr><td><strong>Customs / Trade Team</strong></td><td>Authorized CBAM Declarant</td><td>Files annual CBAM certificates</td><td><span class="pill pill-amber">R</span></td></tr>
+            <tr><td><strong>Legal / Compliance (LkSG)</strong></td><td>BAFA risk oversight</td><td>Enforces audit gate &amp; remediation</td><td><span class="pill pill-blue">C</span></td></tr>
+            <tr><td><strong>Tier-1 Suppliers</strong></td><td>Steel &amp; aluminum mills</td><td>Submits verified plant emissions</td><td><span class="pill pill-green">I / R</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      
+      <div class="card"><div class="card-head"><h2>CBAM calculator</h2></div><div class="calc-grid">
+        <label>Tonnes imported<input id="cT" type="number" value="1800" min="0" /></label>
+        <label>tCO2e per tonne<input id="cI" type="number" value="2.35" step="0.05" min="0" /></label>
+        <label>Material<select id="cM"><option>Steel</option><option>Aluminum</option></select></label>
+        <label>Year<select id="cY"></select></label>
+        <label>Emission data<select id="cV"><option value="0">Default value (mark-up)</option><option value="1">Verified</option></select></label>
+      </div><div id="calc" class="calc-result"></div></div>
+    </div>
+  </div>
+  <script>
+    const D = {"summary":{"price_eur":82.32,"years":[2026,2027,2028,2029,2030,2031,2032,2033,2034],"cbam_factor":{"2026":0.975,"2027":0.95,"2028":0.9,"2029":0.775,"2030":0.515,"2031":0.39,"2032":0.265,"2033":0.14,"2034":0.0},"benchmark":{"Steel":1.37,"Aluminum":1.42},"markup":{"2026":0.1,"2027":0.2,"2028":0.3,"2029":0.3,"2030":0.3,"2031":0.3,"2032":0.3,"2033":0.3,"2034":0.3},"total_suppliers":16,"total_tonnes":21400,"cbam_tonnes":7510,"suppliers_without_primary_data":7,"primary_data_share_pct":64.9,"lksg_audit_gaps":6,"as_is":{"scope3_tco2e":31512,"scope3_reduction_pct":0.0,"moved_t":0,"cbam_eur":{"2026":743516,"2027":908832,"2028":1095648,"2029":1203144,"2030":1426737,"2031":1534234,"2032":1641730,"2033":1749227,"2034":1869623},"saving_eur":{"2026":0,"2027":0,"2028":0,"2029":0,"2030":0,"2031":0,"2032":0,"2033":0,"2034":0}},"scenarios":{"conservative":{"shift":0.3,"decarb":0.0,"scope3_tco2e":28515,"scope3_reduction_pct":9.5,"moved_t":2253,"cbam_eur":{"2026":419789,"2027":434838,"2028":464938,"2029":540185,"2030":696700,"2031":771948,"2032":847195,"2033":922443,"2034":1006720},"saving_eur":{"2026":323727,"2027":473994,"2028":630710,"2029":662959,"2030":730037,"2031":762286,"2032":794535,"2033":826784,"2034":862903}},"base":{"shift":0.6,"decarb":0.0,"scope3_tco2e":25517,"scope3_reduction_pct":19.0,"moved_t":4506,"cbam_eur":{"2026":239879,"2027":248479,"2028":265679,"2029":308677,"2030":398114,"2031":441113,"2032":484112,"2033":527110,"2034":575269},"saving_eur":{"2026":503636,"2027":660353,"2028":829969,"2029":894467,"2030":1028623,"2031":1093121,"2032":1157619,"2033":1222117,"2034":1294354}},"optimistic":{"shift":0.8,"decarb":0.5,"scope3_tco2e":19520,"scope3_reduction_pct":38.1,"moved_t":6008,"cbam_eur":{"2026":66926,"2027":71225,"2028":79825,"2029":101325,"2030":146043,"2031":167542,"2032":189042,"2033":210541,"2034":234620},"saving_eur":{"2026":676590,"2027":837607,"2028":1015823,"2029":1101820,"2030":1280694,"2031":1366691,"2032":1452689,"2033":1538686,"2034":1635003}}},"lever_data_verification_eur":{"2026":143817,"2027":287634,"2028":431451,"2029":431451,"2030":431451,"2031":431451,"2032":431451,"2033":431451,"2034":431451},"lever_shift_eur":{"2026":359819,"2027":372719,"2028":398518,"2029":463016,"2030":597171,"2031":661669,"2032":726167,"2033":790665,"2034":862903},"break_even_premium_eur_per_t":{"2026":79.9,"2027":82.7,"2028":88.4,"2029":102.8,"2030":132.5,"2031":146.8,"2032":161.2,"2033":175.5,"2034":191.5},"naive_full_charge_eur":1438172},"suppliers":[{"id":"SUP-01","name":"Anshan Heavy Forging","country":"China","material":"Steel","eu":false,"cbam":true,"t":1800,"c0":2.35,"c1":1.45,"verified":false,"lksg":false,"cost":[185109,225005,269977,295352,348132,373507,398882,424258,452678]},{"id":"SUP-02","name":"Dnepr Alloy Works","country":"Turkey","material":"Steel","eu":false,"cbam":true,"t":1400,"c0":2.1,"c1":1.35,"verified":false,"lksg":false,"cost":[112280,140430,172526,192262,233314,253050,272786,292522,314627]},{"id":"SUP-03","name":"Gujarat Castings Ltd","country":"India","material":"Aluminum","eu":false,"cbam":true,"t":950,"c0":2.6,"c1":1.65,"verified":false,"lksg":false,"cost":[115390,138499,164385,178266,207139,221020,234901,248783,264330]},{"id":"SUP-04","name":"Danube Precision Steel","country":"Austria","material":"Steel","eu":true,"cbam":false,"t":2200,"c0":0.95,"c1":0.62,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-05","name":"Bavaria Green Foundry","country":"Germany","material":"Aluminum","eu":true,"cbam":false,"t":1100,"c0":0.85,"c1":0.58,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-06","name":"Silesia Auto Metals","country":"Poland","material":"Steel","eu":true,"cbam":false,"t":1600,"c0":1.4,"c1":0.92,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-07","name":"Marmara Sheet Co","country":"Turkey","material":"Aluminum","eu":false,"cbam":true,"t":750,"c0":2.2,"c1":1.4,"verified":false,"lksg":true,"cost":[63932,79706,97673,108632,131426,142385,153344,164302,176576]},{"id":"SUP-08","name":"Moravia Forged Parts","country":"Czechia","material":"Steel","eu":true,"cbam":false,"t":1350,"c0":1.3,"c1":0.88,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-09","name":"Yangtze Die-Cast","country":"China","material":"Aluminum","eu":false,"cbam":true,"t":820,"c0":2.75,"c1":1.7,"verified":false,"lksg":false,"cost":[110738,131697,155053,167035,191957,203938,215920,227902,241321]},{"id":"SUP-10","name":"Ruhr Recycled Steel","country":"Germany","material":"Steel","eu":true,"cbam":false,"t":2600,"c0":0.72,"c1":0.48,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-11","name":"Styria Light Metals","country":"Austria","material":"Aluminum","eu":true,"cbam":false,"t":980,"c0":0.9,"c1":0.6,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-12","name":"Balkan Structural Steel","country":"Serbia","material":"Steel","eu":false,"cbam":true,"t":1150,"c0":2.05,"c1":1.3,"verified":false,"lksg":false,"cost":[87024,109673,135565,151776,185497,201709,217921,234133,252290]},{"id":"SUP-13","name":"Lombardy Extrusions","country":"Italy","material":"Aluminum","eu":true,"cbam":false,"t":860,"c0":1.15,"c1":0.78,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-14","name":"Volga Metal Trade","country":"Kazakhstan","material":"Aluminum","eu":false,"cbam":true,"t":640,"c0":2.45,"c1":1.6,"verified":false,"lksg":false,"cost":[69043,83822,100470,109821,129273,138624,147976,157327,167801]},{"id":"SUP-15","name":"Upper Palatinate Stamping","country":"Germany","material":"Steel","eu":true,"cbam":false,"t":1950,"c0":0.88,"c1":0.56,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]},{"id":"SUP-16","name":"Bohemia Drive Shafts","country":"Czechia","material":"Steel","eu":true,"cbam":false,"t":1250,"c0":1.25,"c1":0.85,"verified":true,"lksg":true,"cost":[0,0,0,0,0,0,0,0,0]}],"grid":{"0|0|0":{"s3":31512,"moved":0,"cbam":[743516,908832,1095648,1203144,1426737,1534234,1641730,1749227,1869623]},"0|0|50":{"s3":25933,"moved":0,"cbam":[451938,590748,751056,858553,1082146,1189642,1297139,1404635,1525032]},"0|0|100":{"s3":20354,"moved":0,"cbam":[160361,272663,406465,513961,737554,845051,952547,1060044,1180440]},"0|1|0":{"s3":31512,"moved":0,"cbam":[599699,621198,664196,771693,995286,1102782,1210279,1317775,1438172]},"0|1|50":{"s3":25933,"moved":0,"cbam":[334628,356127,399126,506623,730215,837712,945208,1052705,1173101]},"0|1|100":{"s3":20354,"moved":0,"cbam":[72942,91199,134056,241552,465145,572642,680138,787635,908031]},"10|0|0":{"s3":30513,"moved":751,"cbam":[669164,817949,986083,1082830,1284064,1380810,1477557,1574304,1682661]},"10|0|50":{"s3":25131,"moved":751,"cbam":[406744,531673,675951,772698,973931,1070678,1167425,1264172,1372528]},"10|0|100":{"s3":19750,"moved":751,"cbam":[144325,245397,365818,462565,663799,760546,857293,954039,1062396]},"10|1|0":{"s3":30513,"moved":751,"cbam":[539729,559078,597777,694524,895757,992504,1089251,1185998,1294354]},"10|1|50":{"s3":25131,"moved":751,"cbam":[301165,320515,359213,455960,657194,753941,850688,947435,1055791]},"10|1|100":{"s3":19750,"moved":751,"cbam":[65648,82079,120650,217397,418631,515377,612124,708871,817228]},"20|0|0":{"s3":29514,"moved":1502,"cbam":[594813,727066,876518,962516,1141390,1227387,1313384,1399382,1495698]},"20|0|50":{"s3":24330,"moved":1502,"cbam":[361551,472598,600845,686842,865717,951714,1037711,1123708,1220025]},"20|0|100":{"s3":19145,"moved":1502,"cbam":[128289,218131,325172,411169,590043,676041,762038,848035,944352]},"20|1|0":{"s3":29514,"moved":1502,"cbam":[479759,496958,531357,617354,796229,882226,968223,1054220,1150537]},"20|1|50":{"s3":24330,"moved":1502,"cbam":[267702,284902,319301,405298,584172,670170,756167,842164,938481]},"20|1|100":{"s3":19145,"moved":1502,"cbam":[58354,72959,107245,193242,372116,458113,544110,630108,726425]},"30|0|0":{"s3":28515,"moved":2253,"cbam":[520461,636183,766954,842201,998716,1073964,1149211,1224459,1308736]},"30|0|50":{"s3":23528,"moved":2253,"cbam":[316357,413523,525739,600987,757502,832750,907997,983245,1067522]},"30|0|100":{"s3":18541,"moved":2253,"cbam":[112253,190864,284525,359773,516288,591536,666783,742031,826308]},"30|1|0":{"s3":28515,"moved":2253,"cbam":[419789,434838,464938,540185,696700,771948,847195,922443,1006720]},"30|1|50":{"s3":23528,"moved":2253,"cbam":[234240,249289,279388,354636,511151,586398,661646,736894,821171]},"30|1|100":{"s3":18541,"moved":2253,"cbam":[51059,63839,93839,169087,325602,400849,476097,551344,635622]},"40|0|0":{"s3":27516,"moved":3004,"cbam":[446109,545299,657389,721887,856042,920540,985038,1049536,1121774]},"40|0|50":{"s3":22726,"moved":3004,"cbam":[271163,354449,450634,515132,649287,713785,778283,842781,915019]},"40|0|100":{"s3":17937,"moved":3004,"cbam":[96216,163598,243879,308377,442533,507030,571528,636026,708264]},"40|1|0":{"s3":27516,"moved":3004,"cbam":[359819,372719,398518,463016,597171,661669,726167,790665,862903]},"40|1|50":{"s3":22726,"moved":3004,"cbam":[200777,213676,239476,303974,438129,502627,567125,631623,703861]},"40|1|100":{"s3":17937,"moved":3004,"cbam":[43765,54719,80433,144931,279087,343585,408083,472581,544818]},"50|0|0":{"s3":26516,"moved":3755,"cbam":[371758,454416,547824,601572,713369,767117,820865,874613,934812]},"50|0|50":{"s3":21925,"moved":3755,"cbam":[225969,295374,375528,429276,541073,594821,648569,702318,762516]},"50|0|100":{"s3":17333,"moved":3755,"cbam":[80180,136332,203232,256981,368777,422525,476274,530022,590220]},"50|1|0":{"s3":26516,"moved":3755,"cbam":[299849,310599,332098,385846,497643,551391,605139,658888,719086]},"50|1|50":{"s3":21925,"moved":3755,"cbam":[167314,178064,199563,253311,365108,418856,472604,526353,586551]},"50|1|100":{"s3":17333,"moved":3755,"cbam":[36471,45600,67028,120776,232573,286321,340069,393817,454015]},"60|0|0":{"s3":25517,"moved":4506,"cbam":[297406,363533,438259,481258,570695,613694,656692,699691,747849]},"60|0|50":{"s3":21123,"moved":4506,"cbam":[180775,236299,300423,343421,432858,475857,518856,561854,610013]},"60|0|100":{"s3":16729,"moved":4506,"cbam":[64144,109065,162586,205585,295022,338020,381019,424018,472176]},"60|1|0":{"s3":25517,"moved":4506,"cbam":[239879,248479,265679,308677,398114,441113,484112,527110,575269]},"60|1|50":{"s3":21123,"moved":4506,"cbam":[133851,142451,159650,202649,292086,335085,378083,421082,469240]},"60|1|100":{"s3":16729,"moved":4506,"cbam":[29177,36480,53622,96621,186058,229057,272055,315054,363212]},"70|0|0":{"s3":24518,"moved":5257,"cbam":[223055,272650,328694,360943,428021,460270,492519,524768,560887]},"70|0|50":{"s3":20321,"moved":5257,"cbam":[135581,177224,225317,257566,324644,356893,389142,421391,457509]},"70|0|100":{"s3":16125,"moved":5257,"cbam":[48108,81799,121939,154188,221266,253515,285764,318013,354132]},"70|1|0":{"s3":24518,"moved":5257,"cbam":[179910,186359,199259,231508,298586,330835,363084,395333,431451]},"70|1|50":{"s3":20321,"moved":5257,"cbam":[100388,106838,119738,151987,219065,251314,283563,315812,351930]},"70|1|100":{"s3":16125,"moved":5257,"cbam":[21883,27360,40217,72466,139544,171792,204041,236290,272409]},"80|0|0":{"s3":23519,"moved":6008,"cbam":[148703,181766,219130,240629,285347,306847,328346,349845,373925]},"80|0|50":{"s3":19520,"moved":6008,"cbam":[90388,118150,150211,171711,216429,237928,259428,280927,305006]},"80|0|100":{"s3":15521,"moved":6008,"cbam":[32072,54533,81293,102792,147511,169010,190509,212009,236088]},"80|1|0":{"s3":23519,"moved":6008,"cbam":[119940,124240,132839,154339,199057,220556,242056,263555,287634]},"80|1|50":{"s3":19520,"moved":6008,"cbam":[66926,71225,79825,101325,146043,167542,189042,210541,234620]},"80|1|100":{"s3":15521,"moved":6008,"cbam":[14588,18240,26811,48310,93029,114528,136028,157527,181606]},"90|0|0":{"s3":22520,"moved":6759,"cbam":[74352,90883,109565,120314,142674,153423,164173,174923,186962]},"90|0|50":{"s3":18718,"moved":6759,"cbam":[45194,59075,75106,85855,108215,118964,129714,140464,152503]},"90|0|100":{"s3":14916,"moved":6759,"cbam":[16036,27266,40646,51396,73755,84505,95255,106004,118044]},"90|1|0":{"s3":22520,"moved":6759,"cbam":[59970,62120,66420,77169,99529,110278,121028,131778,143817]},"90|1|50":{"s3":18718,"moved":6759,"cbam":[33463,35613,39913,50662,73022,83771,94521,105271,117310]},"90|1|100":{"s3":14916,"moved":6759,"cbam":[7294,9120,13406,24155,46515,57264,68014,78763,90803]},"100|0|0":{"s3":21521,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]},"100|0|50":{"s3":17917,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]},"100|0|100":{"s3":14312,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]},"100|1|0":{"s3":21521,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]},"100|1|50":{"s3":17917,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]},"100|1|100":{"s3":14312,"moved":7510,"cbam":[0,0,0,0,0,0,0,0,0]}}}, S = D.summary, $ = (id) => document.getElementById(id);
+    const eur = (v) => "€" + Math.round(v).toLocaleString("en-US");
+    document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".view-switch button, .view").forEach((e) => e.classList.remove("active"));
+      b.classList.add("active"); $("view-" + b.dataset.view).classList.add("active");
+    }));
+    const opts = S.years.map((y) => `<option>${y}</option>`).join("");
+    $("year").innerHTML = opts; $("cY").innerHTML = opts;
+    const texts = { nodata: S.suppliers_without_primary_data, gaps: S.lksg_audit_gaps, cost26: eur(S.as_is.cbam_eur[2026]), cost34: eur(S.as_is.cbam_eur[2034]), prem26: "€" + S.break_even_premium_eur_per_t[2026] };
+    document.querySelectorAll("[data-s]").forEach((e) => e.textContent = texts[e.dataset.s]);
+    function render() {
+      const y = S.years.indexOf(+$("year").value), v = $("verified").checked ? 1 : 0, d = $("decarb").value, sh = $("shift").value;
+      $("shiftL").textContent = sh + "%";
+      const cur = D.grid[`${sh}|${v}|${d}`], stay = D.grid[`0|${v}|${d}`], base = D.grid["0|0|0"];
+      const prem = cur.moved ? (stay.cbam[y] - cur.cbam[y]) / cur.moved : null;
+      const card = (l, val, sub) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>`;
+      $("kpis").innerHTML = card("CBAM cost " + S.years[y], eur(cur.cbam[y]), "Today's sourcing: " + eur(base.cbam[y]))
+        + card("CBAM cost avoided", eur(base.cbam[y] - cur.cbam[y]), "Before any EU price premium")
+        + card("Break-even EU premium", prem === null ? "–" : "€" + prem.toFixed(0) + " / t", cur.moved.toLocaleString("en-US") + " t moved")
+        + card("Scope 3 emissions", cur.s3.toLocaleString("en-US") + " t", (100 * (cur.s3 / base.s3 - 1)).toFixed(1) + "% vs. today");
+      const max = Math.max(...base.cbam);
+      $("years").innerHTML = S.years.map((yr, i) => `<div><div class="pair" title="${yr}: ${eur(base.cbam[i])} today, ${eur(cur.cbam[i])} with your settings"><i style="background:var(--amber);height:${100 * base.cbam[i] / max}%"></i><i style="background:var(--emerald);height:${100 * cur.cbam[i] / max}%"></i></div><span>${Math.round(base.cbam[i] / 1000)} / ${Math.round(cur.cbam[i] / 1000)}</span><strong>${yr}</strong></div>`).join("");
+      const f = $("filter").value;
+      $("costH").textContent = "CBAM cost " + S.years[y];
+      const pill = (ok, a, b) => `<span class="pill ${ok ? "pill-green" : "pill-red"}">${ok ? a : b}</span>`;
+      $("rows").innerHTML = D.suppliers.filter((s) => f === "ALL" || (f === "CBAM" && s.cbam) || (f === "DATA" && !s.verified) || (f === "GAP" && !s.lksg))
+        .map((s) => `<tr><td><strong>${s.name}</strong></td><td>${s.country} · ${s.material}</td><td>${s.t.toLocaleString("en-US")} t</td><td>${s.c0.toFixed(2)}</td><td>${s.cbam ? eur(s.cost[y]) : "EU, none"}</td><td>${pill(s.verified, "Verified", "Default value")}</td><td>${pill(s.lksg, "OK", "Gap")}</td></tr>`).join("");
+    }
+    function calc() {
+      const t = +$("cT").value || 0, i = +$("cI").value || 0, m = $("cM").value, y = $("cY").value, ver = $("cV").value === "1";
+      const declared = i * (ver ? 1 : 1 + S.markup[y]), free = S.cbam_factor[y] * S.benchmark[m], per = Math.max(0, declared - free);
+      $("calc").innerHTML = t <= 50 ? "<strong>€0</strong>: at or below the 50-tonne annual threshold per importer." :
+        `Declared ${declared.toFixed(3)} − free allocation ${free.toFixed(3)} = <strong>${per.toFixed(3)} certificates per tonne</strong> → <strong>${eur(t * per * S.price_eur)}</strong> at €${S.price_eur}.`;
+    }
+    ["shift", "verified", "decarb", "year", "filter"].forEach((id) => $(id).addEventListener("input", render));
+    ["cT", "cI", "cM", "cY", "cV"].forEach((id) => $(id).addEventListener("input", calc));
+    render(); calc();
+  </script>
+</body>
+</html>

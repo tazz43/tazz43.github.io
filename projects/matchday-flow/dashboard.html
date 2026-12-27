@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matchday Flow — Allianz Arena Bundesliga 2026/27</title>
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--subtle:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--blue:#1d4ed8;--blue-soft:#eff6ff;--green:#15803d;--green-soft:#dcfce7;--red:#b91c1c;--red-soft:#fee2e2;--amber:#b45309;--amber-soft:#fef3c7;--gray:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 28px}
+.topbar-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue)}
+h1{margin:2px 0 4px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0;font-size:13px;color:var(--muted)}
+.tabs{display:inline-flex;background:#f1f5f9;padding:4px;border-radius:10px;gap:4px;flex-wrap:wrap}
+.tabs button{border:none;background:transparent;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 28px 56px}
+.banner{background:var(--amber-soft);border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.view{display:none}.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h2{margin:0;font-size:15px;font-weight:700}
+.levers{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;gap:6px}
+.ctl label b{color:var(--blue);font-size:13px;white-space:nowrap}
+.ctl small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--subtle);color:var(--text);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:#e2e8f0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.kpi-label{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi-val{font-size:25px;font-weight:800;margin:4px 0;letter-spacing:-.02em}
+.kpi-sub{font-size:12px;color:var(--muted)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bar-list{display:flex;flex-direction:column;gap:11px}
+.bar-item{display:grid;grid-template-columns:200px 1fr 92px;gap:12px;align-items:center;font-size:13px}
+.track{height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden}.fill{height:100%;border-radius:999px}
+select,input[type=number]{border:1px solid var(--border);background:var(--subtle);color:var(--text);border-radius:8px;padding:5px 8px;font-size:13px;width:100%}
+.table-wrap{overflow-x:auto;max-height:480px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--surface);position:sticky;top:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pill-red{background:var(--red-soft);color:var(--red)}.pill-green{background:var(--green-soft);color:var(--green)}.pill-amber{background:var(--amber-soft);color:var(--amber)}.pill-blue{background:var(--blue-soft);color:var(--blue)}.pill-gray{background:#f1f5f9;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+ul.plain{margin:6px 0 0;padding-left:18px;font-size:13px}ul.plain li{margin-bottom:6px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.calc-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+.calc-result{background:var(--blue-soft);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:13px}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:12px}
+.arch div.box{background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.arch strong{display:block;color:var(--blue);margin-bottom:3px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:120px}
+.hist div{flex:1;background:#93c5fd;border-radius:2px 2px 0 0}
+svg text{font-family:inherit}
+.src{font-size:11px;color:var(--muted);max-width:340px;white-space:normal}
+@media(max-width:980px){.levers,.kpis,.grid-3,.grid-2,.calc-grid,.arch{grid-template-columns:1fr}.bar-item{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body><a id="site-back" href="./" style="display:block;background:#15181d;color:#fff;font:600 15px/1.3 system-ui;padding:13px 20px;text-decoration:none">← Back to the project page</a><script>if(self!==top)document.getElementById("site-back").remove()</script>
+<div class="topbar"><div class="topbar-inner">
+  <div><div class="eyebrow">Information Systems · Allianz Arena · Bundesliga 2026/27</div>
+  <h1>Matchday Flow: seats, gates and half-time kiosks</h1>
+  <p class="sub">One information system, three flows. How much is it worth, and which assumptions does the answer depend on?</p></div>
+  <div class="tabs"><button class="active" data-v="model">Season model</button><button data-v="flows">The three flows</button><button data-v="evidence">Evidence &amp; assumptions</button><button data-v="system">System, RACI &amp; fees</button></div>
+</div></div>
+
+<div class="wrap">
+<div class="banner"><strong>Scope.</strong> Fixtures, prices, capacity, Zweitmarkt fee rules and the 15-minute half-time are <em>sourced</em>. No-show rates, gate counts, kiosk capacity and fan behaviour are <em>assumed ranges</em> (see “Evidence &amp; assumptions”) — the club's own systems would measure them. Independent student case study; not affiliated with FC Bayern München AG.</div>
+
+<!-- ===== MODEL ===== -->
+<div id="view-model" class="view active">
+  <div class="card">
+    <div class="card-head"><h2>Four levers of the information system (To-Be)</h2><div class="presets" id="presets"></div></div>
+    <div class="levers" id="levers"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="card-head"><h2>17 home matches: today → with the system</h2><span class="sub">Real fixtures; flows modelled per match</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Match</th><th>Date</th><th>Kick-off</th><th>Type · demand</th><th>Empty seats</th><th>Gate wait (min)</th><th>Late entrants</th><th>Half-time sales lost</th><th>Club value</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== FLOWS ===== -->
+<div id="view-flows" class="view">
+  <div class="grid-3">
+    <div class="card"><div class="card-head"><h2>1 · Seats</h2></div><div id="chSeats"></div><div class="note" id="nSeats"></div></div>
+    <div class="card"><div class="card-head"><h2>2 · Gates</h2></div><div id="chGate"></div><div class="note" id="nGate"></div></div>
+    <div class="card"><div class="card-head"><h2>3 · Half-time</h2></div><div id="chHalf"></div><div class="note" id="nHalf"></div></div>
+  </div>
+  <div class="card"><div class="card-head"><h2>Build kiosks or build the app?</h2></div><div id="equiv"></div></div>
+</div>
+
+<!-- ===== EVIDENCE ===== -->
+<div id="view-evidence" class="view">
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h2>Monte Carlo: club value of the system</h2></div><div id="mc"></div></div>
+    <div class="card"><div class="card-head"><h2>Which assumptions matter most?</h2><span class="sub">Swing in season club value, one at a time</span></div><div class="bar-list" id="tornado"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h2>What each lever contributes (base case)</h2></div><div class="bar-list" id="levAttr"></div><div class="note" id="levNote"></div></div>
+    <div class="card"><div class="card-head"><h2>Model check</h2></div><ul class="plain" id="checks"></ul></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Assumption register</h2><div class="presets"><select id="regFilter" style="width:auto"><option value="ALL">All parameters</option><option value="ASSUMED">Assumed only</option><option value="SOURCED">Sourced only</option></select><button class="btn" id="regReset">Reset to defaults</button></div></div>
+    <div class="note" style="margin:-6px 0 10px">Edit any <em>assumed</em> base value and the Season model tab recomputes. Charts on this tab were computed at the defaults.</div>
+    <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Status</th><th>Base</th><th>Range</th><th>Unit</th><th>Source / rationale</th></tr></thead><tbody id="reg"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== SYSTEM ===== -->
+<div id="view-system" class="view">
+  <div class="card"><div class="card-head"><h2>Information flow</h2></div>
+    <div class="arch">
+      <div class="box"><strong>Ticketing &amp; Zweitmarkt</strong>Seat inventory, listings, resale, entry blocking of resold barcodes</div>
+      <div class="box"><strong>Turnstile scan feed</strong>Entry timestamps per gate: arrival profile, throughput, no-shows</div>
+      <div class="box"><strong>Crowd analytics &amp; app push</strong>Gate load guidance, early-arrival offers, listing reminders</div>
+      <div class="box"><strong>Concession POS &amp; mobile order</strong>Walk-up sales, pre-orders, pick-up lanes, queue sensors</div>
+    </div>
+    <div class="note">Design principle: the same event stream (scan, sale, order) feeds both operations and the measurement of every parameter in the register. Personalised push needs consent and data minimisation under GDPR.</div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h2>RACI (author's proposal)</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Stakeholder</th><th>Responsibility</th><th>RACI</th></tr></thead><tbody>
+      <tr><td><strong>Club ticketing</strong></td><td>Zweitmarkt rules, fees, seat release</td><td><span class="pill pill-red">A</span></td></tr>
+      <tr><td><strong>Stadium operations</strong></td><td>Gates, security, live crowd guidance</td><td><span class="pill pill-amber">R</span></td></tr>
+      <tr><td><strong>Catering partner</strong></td><td>Kiosks, pick-up lanes, order fulfilment</td><td><span class="pill pill-amber">R</span></td></tr>
+      <tr><td><strong>Digital / app team</strong></td><td>Listing, order and notification flows</td><td><span class="pill pill-amber">R</span></td></tr>
+      <tr><td><strong>Data protection</strong></td><td>Consent, retention, purpose limits</td><td><span class="pill pill-blue">C</span></td></tr>
+      <tr><td><strong>Members &amp; fans</strong></td><td>List unused seats, arrive early, pre-order</td><td><span class="pill pill-green">I</span></td></tr></tbody></table></div></div>
+    <div class="card"><div class="card-head"><h2>Zweitmarkt fee calculator (club rules)</h2></div>
+      <div class="calc-grid"><label>Day-ticket price (EUR)<input id="fPrice" type="number" value="50" min="1" max="500" /></label>
+      <label>Seller credit, share of price<input id="fCred" type="number" value="1" min="0.5" max="1" step="0.05" /></label>
+      <label>Seats resold<input id="fN" type="number" value="1" min="1" max="20000" /></label></div>
+      <div id="fOut" class="calc-result"></div>
+      <div class="note">Buyer pays price + 15% booking fee + a system fee (EUR 5 up to EUR 150, EUR 8 above). The seller is credited the pro-rata season price. Who receives the system fee is not stated publicly, so it is not counted as club revenue.</div></div>
+  </div>
+</div>
+</div>
+
+<script>
+const DATA = {"register":{"capacity":{"group":"seats","label":"Bundesliga capacity","unit":"seats","base":75024.0,"low":75024.0,"high":75024.0,"status":"SOURCED","source":"Bundesliga.com 2025/26 stadium article: 75024 seats (S3)"},"fee_adv_pct":{"group":"seats","label":"Advance booking fee paid by Zweitmarkt buyer","unit":"share of ticket price","base":0.15,"low":0.15,"high":0.15,"status":"SOURCED","source":"FC Bayern ticket exchange FAQ (S1)"},"sysfee_low_eur":{"group":"seats","label":"System fee (goods value up to EUR 150)","unit":"EUR","base":5.0,"low":5.0,"high":5.0,"status":"SOURCED","source":"FC Bayern ticket exchange FAQ (S1)"},"sysfee_high_eur":{"group":"seats","label":"System fee (goods value above EUR 150)","unit":"EUR","base":8.0,"low":8.0,"high":8.0,"status":"SOURCED","source":"FC Bayern ticket exchange FAQ (S1)"},"halftime_min":{"group":"halftime","label":"Half-time interval","unit":"min","base":15.0,"low":15.0,"high":15.0,"status":"SOURCED","source":"IFAB Law 7.2: not exceeding 15 minutes (S5)"},"gate_limit_per_h":{"group":"gates","label":"Upper limit entry rate per entry point","unit":"persons/h","base":660.0,"low":660.0,"high":660.0,"status":"SOURCED","source":"UK Green Guide via SGSA (S4)"},"noshow_base":{"group":"seats","label":"Base no-show rate (ticket sold but seat unused)","unit":"share of capacity","base":0.04,"low":0.02,"high":0.07,"status":"ASSUMED","source":"Not published; turnstile scan data would measure it"},"mult_midweek":{"group":"seats","label":"No-show multiplier midweek fixture","unit":"x","base":1.4,"low":1.1,"high":1.8,"status":"ASSUMED","source":"Plausible direction only"},"mult_fri_night":{"group":"seats","label":"No-show multiplier Friday night","unit":"x","base":1.1,"low":1.0,"high":1.3,"status":"ASSUMED","source":"Plausible direction only"},"mult_sat_evening":{"group":"seats","label":"No-show multiplier Saturday evening","unit":"x","base":1.0,"low":1.0,"high":1.0,"status":"ASSUMED","source":"Reference level"},"mult_weekend":{"group":"seats","label":"No-show multiplier other weekend","unit":"x","base":1.0,"low":0.9,"high":1.2,"status":"ASSUMED","source":"Reference level"},"mult_highest":{"group":"seats","label":"No-show multiplier for highest-demand fixtures","unit":"x","base":0.7,"low":0.5,"high":0.9,"status":"ASSUMED","source":"Club names four fixtures with clearly higher demand (S2); direction only"},"avg_ticket_eur":{"group":"seats","label":"Average face value of a resold ticket","unit":"EUR","base":49.25,"low":38.0,"high":62.0,"status":"ASSUMED","source":"Real 2026/27 category prices (S6) under an assumed seat mix"},"season_credit_ratio":{"group":"seats","label":"Seller credit as share of day-ticket price","unit":"x","base":1.0,"low":0.8,"high":1.0,"status":"ASSUMED","source":"FAQ says credit is pro-rata season price (S1); ratio unknown. 1.0 is conservative"},"resale_prob":{"group":"seats","label":"Probability a listed seat is resold before the 3 h cut-off","unit":"share","base":0.9,"low":0.7,"high":0.98,"status":"ASSUMED","source":"Demand is at least 2x seats (S2) so supply of listings is binding"},"list_rate_asis":{"group":"seats","label":"Share of no-show seats listed in time today (LEVER baseline)","unit":"share","base":0.3,"low":0.15,"high":0.45,"status":"ASSUMED","source":"Not published"},"list_rate_tobe":{"group":"seats","label":"Share listed in time with reminders and one-tap listing (LEVER)","unit":"share","base":0.55,"low":0.4,"high":0.7,"status":"ASSUMED","source":"Design target"},"gates_n":{"group":"gates","label":"Number of entry points in use","unit":"count","base":190.0,"low":140.0,"high":240.0,"status":"ASSUMED","source":"Not found in public sources; calibrated so today's late-entry share is plausible (about 10%)"},"gate_rate_per_h":{"group":"gates","label":"Realised entry rate per entry point","unit":"persons/h","base":500.0,"low":400.0,"high":600.0,"status":"ASSUMED","source":"Below the 660 limit (S4)"},"arrival_beta_a":{"group":"gates","label":"Arrival profile shape a (Beta over the 90 min before kick-off)","unit":"-","base":4.0,"low":3.0,"high":5.0,"status":"ASSUMED","source":"Peak about 22 min before kick-off"},"arrival_beta_b":{"group":"gates","label":"Arrival profile shape b","unit":"-","base":2.0,"low":1.5,"high":2.5,"status":"ASSUMED","source":""},"arrival_window_min":{"group":"gates","label":"Arrival window before kick-off","unit":"min","base":90.0,"low":90.0,"high":90.0,"status":"ASSUMED","source":"Stadium opening convention"},"balance_eff_asis":{"group":"gates","label":"Gate balance efficiency today (usable share of entry capacity)","unit":"share","base":0.75,"low":0.65,"high":0.85,"status":"ASSUMED","source":"Fans use nearest gate; not measured"},"balance_eff_tobe":{"group":"gates","label":"Gate balance efficiency with live gate guidance (LEVER)","unit":"share","base":0.9,"low":0.82,"high":0.94,"status":"ASSUMED","source":"Design target"},"nudge_share_tobe":{"group":"gates","label":"Share of fans shifted earlier by early-arrival incentives (LEVER)","unit":"share","base":0.25,"low":0.1,"high":0.4,"status":"ASSUMED","source":"Design target"},"nudge_shift_min":{"group":"gates","label":"Minutes earlier that nudged fans arrive","unit":"min","base":20.0,"low":10.0,"high":30.0,"status":"ASSUMED","source":""},"p_buy":{"group":"halftime","label":"Share of attending fans who try to buy at half-time","unit":"share","base":0.25,"low":0.18,"high":0.35,"status":"ASSUMED","source":"Not published"},"basket_eur":{"group":"halftime","label":"Average basket per buying fan","unit":"EUR","base":11.0,"low":8.0,"high":14.0,"status":"ASSUMED","source":"Not published"},"pos_per_1000":{"group":"halftime","label":"Walk-up service positions per 1000 fans","unit":"positions","base":15.0,"low":10.0,"high":18.0,"status":"ASSUMED","source":"Calibrated so today's lost half-time sales are plausible (about a quarter); see doc 03"},"service_walk_s":{"group":"halftime","label":"Walk-up service time per customer","unit":"s","base":50.0,"low":40.0,"high":70.0,"status":"ASSUMED","source":""},"patience_median_min":{"group":"halftime","label":"Median patience before a fan gives up","unit":"min","base":5.0,"low":3.0,"high":8.0,"status":"ASSUMED","source":"Vendor survey says max acceptable wait 10 min (S7); stated preference only"},"patience_sigma":{"group":"halftime","label":"Spread of patience (lognormal sigma)","unit":"-","base":0.5,"low":0.5,"high":0.5,"status":"ASSUMED","source":""},"walk_back_min":{"group":"halftime","label":"Minutes needed to be back at the seat before restart","unit":"min","base":3.0,"low":2.0,"high":4.0,"status":"ASSUMED","source":""},"arrival_tau_min":{"group":"halftime","label":"Decay of kiosk arrivals (mean minutes)","unit":"min","base":3.0,"low":2.0,"high":5.0,"status":"ASSUMED","source":"Most arrivals in first minutes of the break"},"mobile_adoption_tobe":{"group":"halftime","label":"Share of buyers using mobile pre-order and pick-up (LEVER)","unit":"share","base":0.3,"low":0.15,"high":0.5,"status":"ASSUMED","source":"Vendor surveys report stated interest only (S7)"},"pickup_per_1000":{"group":"halftime","label":"Pick-up lane positions per 1000 fans","unit":"positions","base":4.0,"low":3.0,"high":6.0,"status":"ASSUMED","source":""},"service_pickup_s":{"group":"halftime","label":"Pick-up service time per customer","unit":"s","base":20.0,"low":15.0,"high":30.0,"status":"ASSUMED","source":""},"mobile_basket_uplift":{"group":"halftime","label":"Basket uplift of mobile orders vs walk-up (LEVER)","unit":"share","base":0.08,"low":0.03,"high":0.12,"status":"ASSUMED","source":"No measured evidence found"},"club_net_share_conc":{"group":"halftime","label":"Share of gross concession sales that reaches the club as net contribution","unit":"share","base":0.25,"low":0.15,"high":0.35,"status":"ASSUMED","source":"Concession contract terms not public"}},"fixtures":[{"id":"BL-01","matchday":1,"date":"2026-08-28","date_end":"2026-08-28","weekday":"Fri","opponent":"VfB Stuttgart","day_type":"fri_night","kickoff":"20:30","tier":"highest","requests":null},{"id":"BL-04","matchday":4,"date":"2026-09-18","date_end":"2026-09-20","weekday":"Fri","opponent":"1. FC Union Berlin","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-06","matchday":6,"date":"2026-10-17","date_end":"2026-10-17","weekday":"Sat","opponent":"RB Leipzig","day_type":"sat_evening","kickoff":"18:30","tier":"high","requests":null},{"id":"BL-08","matchday":8,"date":"2026-10-31","date_end":"2026-10-31","weekday":"Sat","opponent":"Borussia Dortmund","day_type":"sat_evening","kickoff":"18:30","tier":"highest","requests":330000},{"id":"BL-10","matchday":10,"date":"2026-11-20","date_end":"2026-11-20","weekday":"Fri","opponent":"1. FC K\u00f6ln","day_type":"fri_night","kickoff":"20:30","tier":"high","requests":null},{"id":"BL-12","matchday":12,"date":"2026-12-04","date_end":"2026-12-06","weekday":"Fri","opponent":"SC Paderborn 07","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-14","matchday":14,"date":"2026-12-18","date_end":"2026-12-20","weekday":"Fri","opponent":"Werder Bremen","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-16","matchday":16,"date":"2027-01-12","date_end":"2027-01-14","weekday":"Tue","opponent":"Bayer 04 Leverkusen","day_type":"midweek","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-19","matchday":19,"date":"2027-01-29","date_end":"2027-01-31","weekday":"Fri","opponent":"FC Schalke 04","day_type":"weekend","kickoff":"TBD","tier":"highest","requests":null},{"id":"BL-20","matchday":20,"date":"2027-02-05","date_end":"2027-02-07","weekday":"Fri","opponent":"SV Elversberg","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-22","matchday":22,"date":"2027-02-19","date_end":"2027-02-21","weekday":"Fri","opponent":"FC Augsburg","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-24","matchday":24,"date":"2027-03-02","date_end":"2027-03-04","weekday":"Tue","opponent":"SC Freiburg","day_type":"midweek","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-26","matchday":26,"date":"2027-03-12","date_end":"2027-03-14","weekday":"Fri","opponent":"1. FSV Mainz 05","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-28","matchday":28,"date":"2027-04-02","date_end":"2027-04-04","weekday":"Fri","opponent":"Hamburger SV","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-30","matchday":30,"date":"2027-04-16","date_end":"2027-04-18","weekday":"Fri","opponent":"TSG Hoffenheim","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-32","matchday":32,"date":"2027-05-07","date_end":"2027-05-09","weekday":"Fri","opponent":"Borussia M\u00f6nchengladbach","day_type":"weekend","kickoff":"TBD","tier":"high","requests":null},{"id":"BL-34","matchday":34,"date":"2027-05-22","date_end":"2027-05-22","weekday":"Sat","opponent":"Eintracht Frankfurt","day_type":"weekend","kickoff":"15:30","tier":"highest","requests":null}],"monte_carlo":{"runs":3000,"seed":2027,"stats":{"club_value":{"mean":327069.8926778747,"p10":187072.41619902378,"p50":320266.74040181807,"p90":480951.7462369168},"gross_concession_uplift":{"mean":948505.3649273599,"p10":460209.58671026747,"p50":937172.9499542862,"p90":1463604.1150405775},"fee_revenue_uplift":{"mean":90096.45283396891,"p10":42000.732064289834,"p50":84693.42804292886,"p90":144764.92780537187},"recovered_seats":{"mean":12100.555196778101,"p10":5734.910063456708,"p50":11471.708520392378,"p90":19357.72519025595},"fan_hours_saved":{"mean":70913.74406168079,"p10":23443.10394677522,"p50":67157.84194106908,"p90":122679.9967100622},"late_fans_avoided":{"mean":119611.2330033734,"p10":0.0,"p50":118137.36366144878,"p90":246123.94949931037},"gate_wait_tobe":{"mean":1.3083025128911334,"p10":0.33550435534581585,"p50":0.7085151275677815,"p90":3.279208204006383},"ht_lost_tobe":{"mean":0.09973429568284885,"p10":0.014062361336591778,"p50":0.07678131150748833,"p90":0.22502500593215588}},"prob_value_positive":1.0,"drivers":[{"key":"p_buy","label":"Share of attending fans who try to buy at half-time","rho":0.5799227795469755},{"key":"club_net_share_conc","label":"Share of gross concession sales that reaches the club as net contribution","rho":0.33220913380101486},{"key":"service_walk_s","label":"Walk-up service time per customer","rho":0.30316019190668797},{"key":"mobile_adoption_tobe","label":"Share of buyers using mobile pre-order and pick-up (LEVER)","rho":0.29791728643525406},{"key":"pos_per_1000","label":"Walk-up service positions per 1000 fans","rho":-0.2390745185638354},{"key":"basket_eur","label":"Average basket per buying fan","rho":0.22354483417164825},{"key":"list_rate_tobe","label":"Share listed in time with reminders and one-tap listing (LEVER)","rho":0.22101220411246714},{"key":"list_rate_asis","label":"Share of no-show seats listed in time today (LEVER baseline)","rho":-0.21623354447039383},{"key":"noshow_base","label":"Base no-show rate (ticket sold but seat unused)","rho":0.18110985745665084},{"key":"walk_back_min","label":"Minutes needed to be back at the seat before restart","rho":0.10976045708449524}],"hist":{"lo":43276.873627052526,"width":30795.813719373396,"counts":[8,24,71,95,167,219,290,306,324,335,284,233,167,145,113,90,62,30,12,8,9,3,3,2]}},"tornado":{"base_club_value":270509.6357786241,"rows":[{"key":"p_buy","label":"Share of attending fans who try to buy at half-time","low_value":146816.20744843036,"high_value":465064.1860698913,"swing":318247.97862146096,"low":0.18,"high":0.35},{"key":"service_walk_s","label":"Walk-up service time per customer","low_value":200795.76852634305,"high_value":364208.1383301736,"swing":163412.36980383057,"low":40.0,"high":70.0},{"key":"pos_per_1000","label":"Walk-up service positions per 1000 fans","low_value":364252.582269781,"high_value":212397.74728759937,"swing":151854.8349821816,"low":10.0,"high":18.0},{"key":"club_net_share_conc","label":"Share of gross concession sales that reaches the club as net contribution","low_value":195766.34667277453,"high_value":345252.9248844737,"swing":149486.57821169915,"low":0.15,"high":0.35},{"key":"list_rate_tobe","label":"Share listed in time with reminders and one-tap listing (LEVER)","low_value":215760.6989984135,"high_value":325258.57255883457,"swing":109497.87356042105,"low":0.4,"high":0.7},{"key":"list_rate_asis","label":"Share of no-show seats listed in time today (LEVER baseline)","low_value":324275.33549852617,"high_value":216743.936058722,"swing":107531.39943980417,"low":0.15,"high":0.45},{"key":"noshow_base","label":"Base no-show rate (ticket sold but seat unused)","low_value":227543.90347668994,"high_value":334958.2342315251,"swing":107414.33075483516,"low":0.02,"high":0.07},{"key":"basket_eur","label":"Average basket per buying fan","low_value":219548.30229736306,"high_value":321470.96925988526,"swing":101922.6669625222,"low":8.0,"high":14.0},{"key":"mobile_adoption_tobe","label":"Share of buyers using mobile pre-order and pick-up (LEVER)","low_value":196454.53392557905,"high_value":281043.006005764,"swing":84588.47208018496,"low":0.15,"high":0.5},{"key":"walk_back_min","label":"Minutes needed to be back at the seat before restart","low_value":253476.11365008948,"high_value":327409.25486091967,"swing":73933.14121083019,"low":2.0,"high":4.0},{"key":"avg_ticket_eur","label":"Average face value of a resold ticket","low_value":251401.44498862408,"high_value":292165.5853406241,"swing":40764.14035200002,"low":38.0,"high":62.0},{"key":"resale_prob","label":"Probability a listed seat is resold before the 3 h cut-off","low_value":249795.25753692753,"high_value":278795.3870753029,"swing":29000.12953837536,"low":0.7,"high":0.98},{"key":"mobile_basket_uplift","label":"Basket uplift of mobile orders vs walk-up (LEVER)","low_value":257653.73314635712,"high_value":280794.35788443766,"swing":23140.624738080543,"low":0.03,"high":0.12},{"key":"arrival_tau_min","label":"Decay of kiosk arrivals (mean minutes)","low_value":273809.42863905174,"high_value":293485.20615683193,"swing":19675.777517780196,"low":2.0,"high":5.0},{"key":"mult_weekend","label":"No-show multiplier other weekend","low_value":265180.5527024152,"high_value":281167.8019310417,"swing":15987.24922862649,"low":0.9,"high":1.2},{"key":"service_pickup_s","label":"Pick-up service time per customer","low_value":270833.626224515,"high_value":256397.03171502822,"swing":14436.594509486808,"low":15.0,"high":30.0},{"key":"patience_median_min","label":"Median patience before a fan gives up","low_value":290635.4578096336,"high_value":300180.59744453523,"swing":9545.139634901658,"low":3.0,"high":8.0},{"key":"mult_highest","label":"No-show multiplier for highest-demand fixtures","low_value":266307.85873776715,"high_value":274711.4128194812,"swing":8403.554081714072,"low":0.5,"high":0.9},{"key":"mult_midweek","label":"No-show multiplier midweek fixture","low_value":267435.1647731189,"high_value":274608.9304526309,"swing":7173.765679511998,"low":1.1,"high":1.8},{"key":"pickup_per_1000","label":"Pick-up lane positions per 1000 fans","low_value":264795.19269299216,"high_value":270610.5228025686,"swing":5815.330109576462,"low":3.0,"high":6.0},{"key":"mult_fri_night","label":"No-show multiplier Friday night","low_value":269638.5356603977,"high_value":272251.836015077,"swing":2613.3003546792897,"low":1.0,"high":1.3},{"key":"season_credit_ratio","label":"Seller credit as share of day-ticket price","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":0.8,"high":1.0},{"key":"gates_n","label":"Number of entry points in use","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":140.0,"high":240.0},{"key":"gate_rate_per_h","label":"Realised entry rate per entry point","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":400.0,"high":600.0},{"key":"arrival_beta_a","label":"Arrival profile shape a (Beta over the 90 min before kick-off)","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":3.0,"high":5.0},{"key":"arrival_beta_b","label":"Arrival profile shape b","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":1.5,"high":2.5},{"key":"balance_eff_asis","label":"Gate balance efficiency today (usable share of entry capacity)","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":0.65,"high":0.85},{"key":"balance_eff_tobe","label":"Gate balance efficiency with live gate guidance (LEVER)","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":0.82,"high":0.94},{"key":"nudge_share_tobe","label":"Share of fans shifted earlier by early-arrival incentives (LEVER)","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":0.1,"high":0.4},{"key":"nudge_shift_min","label":"Minutes earlier that nudged fans arrive","low_value":270509.6357786241,"high_value":270509.6357786241,"swing":0.0,"low":10.0,"high":30.0}]},"levers":{"Seat listing (Zweitmarkt reminders)":{"club_value":89609.49953317012,"gross_concession_uplift":23832.346076680347,"recovered_seats":11323.372320000004,"fan_hours_saved":-4181.570694582208,"late_fans_avoided":-4747.066831156626},"Gate guidance (balance)":{"club_value":0.0,"gross_concession_uplift":0.0,"recovered_seats":0.0,"fan_hours_saved":53232.18346000343,"late_fans_avoided":118112.34252945616},"Early-arrival nudges":{"club_value":0.0,"gross_concession_uplift":0.0,"recovered_seats":0.0,"fan_hours_saved":32956.050319841794,"late_fans_avoided":118112.34252945616},"Mobile pre-order and pick-up":{"club_value":179261.40781160654,"gross_concession_uplift":717045.6312464261,"recovered_seats":0.0,"fan_hours_saved":4030.8702482420085,"late_fans_avoided":0.0},"_all":{"club_value":270509.6357786241,"sum_of_levers":268870.9073447767,"interaction":1638.7284338474274,"fan_hours_saved":76164.34489877733,"recovered_seats":11323.372320000004,"gross_concession_uplift":747432.8910584962,"late_fans_avoided":118112.34252945616}},"curves":{"equivalence":{"target_lost_share":0.04808550056547556,"walkup_positions_needed":22.856666279953565,"walkup_positions_today":15.0,"extra_positions_per_1000":7.856666279953565,"extra_positions_whole_stadium":589.4385309872363}},"des":{"reps":400,"servers":15,"des_lost_share":0.21181999999999987,"fluid_lost_share":0.2346531210547117,"des_wait_min":2.476838932469289,"fluid_wait_min":2.8407300073195803}};
+const $=(id)=>document.getElementById(id);
+const eur=(n)=>(n<0?"-":"")+"€"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const num=(n,d=0)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>(100*x).toFixed(d)+"%";
+
+/* ---------------- model (line-for-line port of matchday_model.py) ---------------- */
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function lognormCdf(w,m,s){if(w<=0)return 0;return 0.5*(1+erf((Math.log(w)-Math.log(m))/(s*Math.sqrt(2))));}
+function noshowMult(p,fx){const m={midweek:p.mult_midweek,fri_night:p.mult_fri_night,sat_evening:p.mult_sat_evening,weekend:p.mult_weekend}[fx.day_type];return m*(fx.tier==="highest"?p.mult_highest:1);}
+function seatModel(p,fx,L){const cap=p.capacity,ns=cap*p.noshow_base*noshowMult(p,fx),resold=ns*L*p.resale_prob;
+  return{no_shows:ns,listed:ns*L,resold,empty:ns-resold,attendance:cap-(ns-resold),fee_revenue:resold*p.avg_ticket_eur*p.fee_adv_pct};}
+function gateModel(p,att,eta,nudge,series){const W=Math.round(p.arrival_window_min),pre=W+40,K=pre+60,a=p.arrival_beta_a,b=p.arrival_beta_b;
+  let base=new Array(K).fill(0);
+  for(let k=0;k<K;k++){const tau=pre-(k+0.5);if(tau>0&&tau<W){const x=1-tau/W;base[k]=Math.pow(x,a-1)*Math.pow(1-x,b-1);}}
+  const tot=base.reduce((u,v)=>u+v,0);base=base.map(v=>v/tot);
+  const shift=Math.round(p.nudge_shift_min);
+  const mass=base.map((v,k)=>(1-nudge)*v+nudge*(k+shift<K?base[k+shift]:0));
+  const cap=p.gates_n*p.gate_rate_per_h/60*eta;
+  let q=0,wsum=0,late=0,peak=0;const pairs=[],ser=[];
+  for(let k=0;k<K;k++){const arr=att*mass[k],w=(q+arr/2)/cap,tau=pre-(k+0.5);
+    if(arr>0){wsum+=arr*w;pairs.push([w,arr]);if(w>tau)late+=arr;}
+    q=Math.max(0,q+arr-cap);peak=Math.max(peak,q);
+    if(series)ser.push({t:-tau,wait:w,arr});}
+  pairs.sort((u,v)=>u[0]-v[0]);let acc=0,p90=0;for(const[w,arr]of pairs){acc+=arr;if(acc>=0.9*att){p90=w;break;}}
+  return{mean_wait_min:wsum/att,p90_wait_min:p90,late_fans:late,late_share:late/att,fan_minutes:wsum,series:ser};}
+function queueStage(p,inflow,weights,mu,svc,T,dt){let Q=0,sold=0,joined=0,ws=0;const dl=T-p.walk_back_min;
+  for(let i=0;i<weights.length;i++){const t=(i+0.5)*dt,arr=inflow*weights[i],wait=mu>0?Q/mu:1e9,
+    bal=(t+wait+svc>dl)?1:lognormCdf(wait,p.patience_median_min,p.patience_sigma),join=arr*(1-bal);
+    Q+=join;const s=Math.min(Q,mu*dt);Q-=s;sold+=s;joined+=join;ws+=join*wait;}
+  return{sold,joined,ws};}
+function halftimeModel(p,adopt,uplift){const T=p.halftime_min,SPM=10,dt=1/SPM,n=Math.round(T*SPM),t0=0.5,dl=T-p.walk_back_min;
+  const raw=[];for(let i=0;i<n;i++){const t=(i+0.5)*dt;raw.push((t>=t0&&t<=dl)?Math.exp(-(t-t0)/p.arrival_tau_min):0);}
+  const sr=raw.reduce((u,v)=>u+v,0),w=raw.map(v=>v/sr),B=1000*p.p_buy;
+  const walk=queueStage(p,B*(1-adopt),w,(1/(p.service_walk_s/60))*p.pos_per_1000,p.service_walk_s/60,T,dt);
+  const pick=queueStage(p,B*adopt,w,(1/(p.service_pickup_s/60))*p.pickup_per_1000,p.service_pickup_s/60,T,dt);
+  const sold=walk.sold+pick.sold,joined=walk.joined+pick.joined;
+  return{lost_share:1-sold/B,wait_walk:walk.joined>0?walk.ws/walk.joined:0,wait_min_per_1000:walk.ws+pick.ws,
+    gross_per_1000:walk.sold*p.basket_eur+pick.sold*p.basket_eur*(1+uplift)};}
+function runMatch(p,fx,lv,series){const s=seatModel(p,fx,lv.list_rate),g=gateModel(p,s.attendance,lv.eta,lv.nudge,series),h=halftimeModel(p,lv.adoption,lv.uplift),
+  gross=h.gross_per_1000*s.attendance/1000;
+  return{id:fx.id,...s,gate_wait:g.mean_wait_min,gate_p90:g.p90_wait_min,late_fans:g.late_fans,gate_fan_hours:g.fan_minutes/60,gate_series:g.series,
+    ht_lost:h.lost_share,ht_wait_walk:h.wait_walk,ht_fan_hours:h.wait_min_per_1000*s.attendance/1000/60,gross,club_net_conc:gross*p.club_net_share_conc};}
+function runSeason(p,fxs,lv){const rows=fxs.map(f=>runMatch(p,f,lv));const n=rows.length,S=k=>rows.reduce((u,r)=>u+r[k],0),att=S("attendance"),W=k=>rows.reduce((u,r)=>u+r[k]*r.attendance,0)/att;
+  return{rows,avg_empty:S("empty")/n,resold:S("resold"),fee:S("fee_revenue"),gate_wait:W("gate_wait"),late_fans:S("late_fans"),late_share:S("late_fans")/att,
+    gate_fh:S("gate_fan_hours"),ht_lost:W("ht_lost"),ht_wait_walk:W("ht_wait_walk"),ht_fh:S("ht_fan_hours"),gross:S("gross"),club_net_conc:S("club_net_conc")};}
+function compare(p,fxs,lvTo){const a=runSeason(p,fxs,lvAsis(p)),b=runSeason(p,fxs,lvTo);
+  return{a,b,recovered:b.resold-a.resold,fee_up:b.fee-a.fee,gross_up:b.gross-a.gross,net_conc_up:b.club_net_conc-a.club_net_conc,
+    club_value:(b.fee-a.fee)+(b.club_net_conc-a.club_net_conc),fan_hours:(a.gate_fh+a.ht_fh)-(b.gate_fh+b.ht_fh),late_avoided:a.late_fans-b.late_fans};}
+const lvAsis=(p)=>({list_rate:p.list_rate_asis,eta:p.balance_eff_asis,nudge:0,adoption:0,uplift:0});
+window.MODEL={runSeason,compare,lvAsis,halftimeModel,gateModel,seatModel};
+
+/* ---------------- state ---------------- */
+const REG=DATA.register,FX=DATA.fixtures;
+let P={};function resetP(){P={};for(const k in REG)P[k]=REG[k].base;}resetP();
+const LEVERS=[
+ {k:"list_rate",pk:"list_rate_tobe",label:"Seat listing rate",min:0,max:1,step:.01,fmt:pct,hint:"share of would-be no-show seats listed before the 3 h cut-off"},
+ {k:"eta",pk:"balance_eff_tobe",label:"Gate balance",min:.5,max:1,step:.01,fmt:pct,hint:"usable share of entry capacity with live gate guidance"},
+ {k:"nudge",pk:"nudge_share_tobe",label:"Early-arrival nudges",min:0,max:.6,step:.01,fmt:pct,hint:"share of fans shifted earlier"},
+ {k:"adoption",pk:"mobile_adoption_tobe",label:"Mobile pre-order",min:0,max:1,step:.01,fmt:pct,hint:"share of half-time buyers using pick-up"},
+ {k:"uplift",pk:"mobile_basket_uplift",label:"Mobile basket uplift",min:0,max:.2,step:.01,fmt:pct,hint:"extra spend per mobile order"}];
+let LV={};function presetLV(which){LV={};for(const l of LEVERS){const m=REG[l.pk];LV[l.k]=which==="conservative"?m.low:which==="ambitious"?m.high:P[l.pk];}}
+presetLV("base");
+
+/* ---------------- charts ---------------- */
+function lineChart(id,series,o){const W=360,H=210,m={l:44,r:10,t:10,b:34};
+  const xs=series.flatMap(s=>s.pts.map(p=>p[0])),ys=series.flatMap(s=>s.pts.map(p=>p[1]));
+  const x0=o.xmin!==undefined?o.xmin:Math.min(...xs),x1=o.xmax!==undefined?o.xmax:Math.max(...xs),y0=0,y1=(o.ymax||Math.max(...ys))*1.08||1;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.label}">`;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${m.l-5}" y="${Y(v)+4}" font-size="10" fill="#64748b" text-anchor="end">${o.yfmt(v)}</text>`;}
+  for(let i=0;i<=4;i++){const v=x0+(x1-x0)*i/4;s+=`<text x="${X(v)}" y="${H-m.b+14}" font-size="10" fill="#64748b" text-anchor="middle">${o.xfmt(v)}</text>`;}
+  s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" font-size="10.5" fill="#64748b" text-anchor="middle">${o.xlabel}</text>`;
+  for(const se of series)s+=`<path d="M ${se.pts.map(p=>X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(" L ")}" fill="none" stroke="${se.color}" stroke-width="2.2" ${se.dash?'stroke-dasharray="5 4"':""}/>`;
+  if(o.marker)s+=`<line x1="${X(o.marker[0])}" x2="${X(o.marker[0])}" y1="${m.t}" y2="${H-m.b}" stroke="#b45309" stroke-dasharray="3 3"/><circle cx="${X(o.marker[0])}" cy="${Y(o.marker[1])}" r="4.5" fill="#b45309"/>`;
+  s+=`</svg><div class="sub" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:2px">${series.map(se=>`<span><span style="color:${se.color}">━</span> ${se.name}</span>`).join("")}</div>`;
+  $(id).innerHTML=s;}
+
+/* ---------------- render ---------------- */
+function render(){
+  const C=compare(P,FX,LV),a=C.a,b=C.b;
+  $("kpis").innerHTML=[
+    ["Club value per season",eur(C.club_value),`booking fees ${eur(C.fee_up)} + club share of concessions ${eur(C.net_conc_up)}`,"var(--green)"],
+    ["Gross concession sales",`+${eur(C.gross_up)}`,`${pct(C.gross_up/a.gross)} more than today · not profit`,"var(--blue)"],
+    ["Seats recovered",num(C.recovered),`empty seats per match ${num(a.avg_empty)} → ${num(b.avg_empty)}`,"var(--text)"],
+    ["Fan-hours saved",num(C.fan_hours),`gate + half-time waiting, season total`,"var(--text)"],
+    ["Gate wait",`${a.gate_wait.toFixed(1)} → ${b.gate_wait.toFixed(1)} min`,`entering after kick-off ${pct(a.late_share)} → ${pct(b.late_share)}`,"var(--text)"],
+    ["Half-time sales lost",`${pct(a.ht_lost)} → ${pct(b.ht_lost)}`,`walk-up wait ${a.ht_wait_walk.toFixed(1)} → ${b.ht_wait_walk.toFixed(1)} min`,"var(--text)"],
+    ["Late entrants avoided",num(C.late_avoided),"fan-entries after kick-off, season total","var(--text)"],
+    ["Gross sales per match",`${eur(a.gross/FX.length)} → ${eur(b.gross/FX.length)}`,"all concessions, all fans","var(--text)"]
+  ].map(([l,v,s,c])=>`<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val" style="color:${c}">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
+  $("rows").innerHTML=FX.map((f,i)=>{const x=a.rows[i],y=b.rows[i],v=(y.fee_revenue-x.fee_revenue)+(y.club_net_conc-x.club_net_conc);
+    return `<tr><td><strong>${f.opponent}</strong></td><td>${f.weekday} ${f.date.slice(5)}</td><td>${f.kickoff}</td><td>${f.day_type.replace("_"," ")} <span class="pill ${f.tier==="highest"?"pill-red":"pill-gray"}">${f.tier}</span></td>
+    <td>${num(x.empty)} → <strong>${num(y.empty)}</strong></td><td>${x.gate_wait.toFixed(1)} → <strong>${y.gate_wait.toFixed(1)}</strong></td><td>${num(x.late_fans)} → ${num(y.late_fans)}</td><td>${pct(x.ht_lost)} → <strong>${pct(y.ht_lost)}</strong></td><td><strong>${eur(v)}</strong></td></tr>`;}).join("");
+  renderFlows(C);
+}
+function renderLevers(){
+  $("levers").innerHTML=LEVERS.map(l=>`<div class="ctl"><label>${l.label}<b id="lv_${l.k}"></b></label><input type="range" id="sl_${l.k}" min="${l.min}" max="${l.max}" step="${l.step}"><small>${l.hint}</small></div>`).join("");
+  for(const l of LEVERS){$("sl_"+l.k).oninput=e=>{LV[l.k]=+e.target.value;syncLevers();render();};}
+  syncLevers();
+  $("presets").innerHTML=["conservative","base","ambitious"].map(k=>`<button class="btn" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b=>b.onclick=()=>{presetLV(b.dataset.k);syncLevers();render();});
+}
+function syncLevers(){for(const l of LEVERS){$("sl_"+l.k).value=LV[l.k];$("lv_"+l.k).textContent=l.fmt(LV[l.k]);}}
+function renderFlows(C){
+  const fx=FX.find(f=>f.day_type==="weekend"&&f.tier==="high"),A=lvAsis(P);
+  // seats
+  const L=[];for(let i=0;i<=20;i++){const r=i/20;L.push([r,seatModel(P,fx,r).empty]);}
+  lineChart("chSeats",[{name:"empty seats (typical weekend match)",color:"#1d4ed8",pts:L}],{label:"Empty seats versus listing rate",xlabel:"share of no-show seats listed",xfmt:v=>pct(v,0),yfmt:v=>num(v),xmin:0,xmax:1,marker:[LV.list_rate,seatModel(P,fx,LV.list_rate).empty]});
+  $("nSeats").textContent=`Each seat that is listed and resold needs a buyer: with demand at least twice the seats, supply of listings is the binding constraint. Cap: ${pct(P.resale_prob,0)} of listed seats resell.`;
+  // gate
+  const ga=gateModel(P,seatModel(P,fx,A.list_rate).attendance,A.eta,A.nudge,true),gb=gateModel(P,seatModel(P,fx,LV.list_rate).attendance,LV.eta,LV.nudge,true);
+  const pts=g=>g.series.filter(s=>s.t>=-110&&s.t<=0).map(s=>[s.t,s.wait]);
+  lineChart("chGate",[{name:"today",color:"#b91c1c",pts:pts(ga)},{name:"with system",color:"#15803d",pts:pts(gb)}],{label:"Gate wait by arrival time",xlabel:"minutes before kick-off",xfmt:v=>Math.round(v),yfmt:v=>v.toFixed(1)+"m",xmin:-110,xmax:0});
+  $("nGate").textContent=`The queue peaks about ${Math.round(Math.abs(ga.series.reduce((m,s)=>s.wait>m.wait?s:m,{wait:-1,t:0}).t))} min before kick-off. Capacity = entry points × entry rate × balance (limit 660 persons/h per point).`;
+  // half-time
+  const H=[];for(let i=0;i<=20;i++){const r=i/20;H.push([r,100*halftimeModel(P,r,LV.uplift).lost_share]);}
+  lineChart("chHalf",[{name:"half-time sales lost (%)",color:"#1d4ed8",pts:H}],{label:"Sales lost versus mobile adoption",xlabel:"share of buyers using pick-up",xfmt:v=>pct(v,0),yfmt:v=>v.toFixed(0)+"%",xmin:0,xmax:1,marker:[LV.adoption,100*halftimeModel(P,LV.adoption,LV.uplift).lost_share]});
+  const best=H.reduce((m,pt)=>pt[1]<m[1]?pt:m,H[0]);
+  $("nHalf").textContent=`Break lasts ${P.halftime_min} min; fans must be back ${P.walk_back_min} min before restart, so a floor of lost sales remains. With ${P.pickup_per_1000} pick-up positions per 1,000 fans the best adoption is about ${pct(best[0],0)}; beyond that the pick-up lanes themselves become the queue.`;
+  const e=DATA.curves.equivalence;
+  $("equiv").innerHTML=`<p style="margin:0;font-size:14px">At default assumptions, the base mobile scenario cuts lost half-time sales to <strong>${pct(e.target_lost_share)}</strong>. Reaching the same with walk-up kiosks alone needs <strong>${e.walkup_positions_needed.toFixed(1)}</strong> positions per 1,000 fans instead of ${e.walkup_positions_today.toFixed(0)}: about <strong>${num(e.extra_positions_whole_stadium)} extra service positions</strong> across the stadium (capacity ${num(P.capacity)}). The digital lever is an alternative to building and staffing them, not just an add-on.</p>`;
+}
+function renderEvidence(){
+  const M=DATA.monte_carlo,v=M.stats.club_value,h=M.hist,mx=Math.max(...h.counts);
+  $("mc").innerHTML=`<div class="sub" style="margin-bottom:8px">${num(M.runs)} runs · every assumed parameter drawn from its low/base/high range · lever values included</div>
+   <div class="hist">${h.counts.map(c=>`<div style="height:${100*c/mx}%"></div>`).join("")}</div>
+   <div class="sub" style="display:flex;justify-content:space-between;margin-top:3px"><span>${eur(h.lo)}</span><span>${eur(h.lo+h.width*h.counts.length)}</span></div>
+   <ul class="plain"><li>Median <strong>${eur(v.p50)}</strong>; 80% interval <strong>${eur(v.p10)} – ${eur(v.p90)}</strong>.</li>
+   <li>Gross concession uplift median <strong>${eur(M.stats.gross_concession_uplift.p50)}</strong> (${eur(M.stats.gross_concession_uplift.p10)} – ${eur(M.stats.gross_concession_uplift.p90)}).</li>
+   <li>Seats recovered median <strong>${num(M.stats.recovered_seats.p50)}</strong> per season.</li>
+   <li>The value stays positive in ${pct(M.prob_value_positive,0)} of runs, so the <em>sign</em> is robust; the <em>size</em> depends on a few assumptions.</li></ul>`;
+  const T=DATA.tornado.rows.slice(0,9),tm=T[0].swing;
+  $("tornado").innerHTML=T.map(r=>`<div class="bar-item" style="grid-template-columns:230px 1fr 90px"><span>${r.label}</span><div class="track"><div class="fill" style="width:${100*r.swing/tm}%;background:var(--blue)"></div></div><span style="text-align:right">±${eur(r.swing/2)}</span></div>`).join("");
+  const LA=DATA.levers,names=Object.keys(LA).filter(k=>k!=="_all"),lm=Math.max(...names.map(k=>LA[k].club_value),1);
+  $("levAttr").innerHTML=names.map(k=>`<div class="bar-item" style="grid-template-columns:230px 1fr 90px"><span>${k}</span><div class="track"><div class="fill" style="width:${100*LA[k].club_value/lm}%;background:var(--green)"></div></div><span style="text-align:right">${eur(LA[k].club_value)}</span></div>`).join("");
+  $("levNote").textContent=`Gate levers create no direct revenue; they save ${num(LA["Gate guidance (balance)"].fan_hours_saved+LA["Early-arrival nudges"].fan_hours_saved)} fan-hours and avoid ${num(LA["_all"].late_fans_avoided)} late entries. Interaction between levers: ${eur(LA._all.interaction)}.`;
+  const d=DATA.des;
+  $("checks").innerHTML=`<li><strong>Deterministic fluid model vs stochastic simulation</strong> (half-time kiosks, ${d.reps} replications): lost share ${pct(d.fluid_lost_share)} vs ${pct(d.des_lost_share)}; walk-up wait ${d.fluid_wait_min.toFixed(1)} vs ${d.des_wait_min.toFixed(1)} min. The fluid model is slightly pessimistic.</li>
+   <li><strong>SQL layer</strong> reproduces every season total (build fails otherwise).</li><li><strong>This page's JavaScript</strong> is tested against the Python model to machine precision.</li>
+   <li>Most influential assumption: <strong>${DATA.monte_carlo.drivers[0].label}</strong> (rank correlation ${DATA.monte_carlo.drivers[0].rho.toFixed(2)} with value).</li>`;
+  renderReg();
+}
+function renderReg(){
+  const f=$("regFilter").value;
+  $("reg").innerHTML=Object.entries(REG).filter(([k,m])=>f==="ALL"||m.status===f).map(([k,m])=>`<tr><td>${m.label}</td><td><span class="pill ${m.status==="SOURCED"?"pill-green":"pill-amber"}">${m.status.toLowerCase()}</span></td>
+   <td>${m.status==="ASSUMED"&&m.low<m.high?`<input type="number" data-k="${k}" value="${P[k]}" step="any" style="width:90px">`:num(m.base,m.base%1?2:0)}</td><td>${m.low===m.high?"fixed":m.low+" – "+m.high}</td><td>${m.unit}</td><td class="src">${m.source}</td></tr>`).join("");
+  $("reg").querySelectorAll("input").forEach(i=>i.onchange=e=>{const v=parseFloat(e.target.value);const k=e.target.dataset.k;if(!isNaN(v)){P[k]=v;const l=LEVERS.find(x=>x.pk===k);if(l){LV[l.k]=v;syncLevers();}}render();});
+}
+function feeCalc(){const price=+$("fPrice").value||0,cr=+$("fCred").value||1,n=+$("fN").value||1,sys=price<=150?5:8,buyer=price*1.15+sys,credit=cr*price,fee=price*0.15,net=price*(1.15-cr);
+  $("fOut").innerHTML=`Buyer pays <strong>€${buyer.toFixed(2)}</strong> (price + 15% = €${(price*1.15).toFixed(2)}, plus system fee €${sys}). Seller credited €${credit.toFixed(2)}. Booking-fee revenue <strong>€${fee.toFixed(2)}</strong> per seat; club net on the price difference <strong>€${net.toFixed(2)}</strong> per seat. For ${num(n)} seats: booking fees <strong>${eur(fee*n)}</strong>.`;}
+
+/* ---------------- wiring ---------------- */
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+b.dataset.v));});
+$("regFilter").onchange=renderReg;$("regReset").onclick=()=>{resetP();presetLV("base");syncLevers();render();renderReg();};
+["fPrice","fCred","fN"].forEach(i=>$(i).oninput=feeCalc);
+renderLevers();render();renderEvidence();feeCalc();
+</script>
+</body>
+</html>

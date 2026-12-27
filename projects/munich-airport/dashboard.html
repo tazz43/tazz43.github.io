@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUC A-CDM &amp; EU 261/2004 — Scenario Model</title>
+  <style>
+    :root {
+      --bg:#f4f7fb; --surface:#fff; --subtle:#f8fafc; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+      --blue:#2563eb; --blue-soft:#eff6ff; --green:#15803d; --green-soft:#dcfce7; --red:#b91c1c; --red-soft:#fee2e2;
+      --amber:#b45309; --amber-soft:#fef3c7; --gray:#94a3b8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:18px 28px; }
+    .topbar-inner { max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+    .eyebrow { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--blue); }
+    h1 { margin:2px 0 4px; font-size:21px; font-weight:700; letter-spacing:-.01em; }
+    .sub { margin:0; font-size:13px; color:var(--muted); }
+    .view-switch { display:inline-flex; background:#f1f5f9; padding:4px; border-radius:10px; gap:4px; flex-wrap:wrap; }
+    .view-switch button { border:none; background:transparent; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+    .view-switch button.active { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(15,23,42,.08); }
+    .wrap { max-width:1160px; margin:0 auto; padding:20px 28px 56px; }
+    .banner { background:var(--amber-soft); border:1px solid #fde68a; color:#78350f; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:16px; }
+    .view { display:none; } .view.active { display:block; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:18px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    h2 { margin:0; font-size:15px; font-weight:700; }
+    .controls { display:grid; grid-template-columns:1fr 1fr auto; gap:22px; align-items:end; }
+    .ctl label { display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+    .ctl label b { color:var(--blue); font-size:13px; }
+    input[type=range] { width:100%; accent-color:var(--blue); cursor:pointer; }
+    .presets { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn { border:1px solid var(--border); background:var(--subtle); color:var(--text); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+    .btn:hover { background:#e2e8f0; }
+    .rmin { margin-top:12px; font-size:13px; color:var(--muted); }
+    .rmin strong { color:var(--text); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+    .kpi-label { font-size:12px; font-weight:600; color:var(--muted); }
+    .kpi-val { font-size:26px; font-weight:800; margin:4px 0; letter-spacing:-.02em; }
+    .kpi-sub { font-size:12px; color:var(--muted); }
+    .grid-2 { display:grid; grid-template-columns:1.25fr .75fr; gap:18px; }
+    .grid-eq { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .bar-list { display:flex; flex-direction:column; gap:12px; }
+    .bar-item { display:grid; grid-template-columns:175px 1fr 78px; gap:12px; align-items:center; font-size:13px; }
+    .track { height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; }
+    .fill { height:100%; border-radius:999px; }
+    select, input[type=number] { border:1px solid var(--border); background:var(--subtle); color:var(--text); border-radius:8px; padding:6px 10px; font-size:13px; width:100%; }
+    .table-wrap { overflow-x:auto; max-height:460px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+    th { font-size:12px; color:var(--muted); font-weight:600; background:var(--surface); position:sticky; top:0; }
+    .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill-red { background:var(--red-soft); color:var(--red); } .pill-green { background:var(--green-soft); color:var(--green); }
+    .pill-amber { background:var(--amber-soft); color:var(--amber); } .pill-blue { background:var(--blue-soft); color:var(--blue); }
+    .pill-gray { background:#f1f5f9; color:var(--muted); }
+    .flow-compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .flow-col { background:var(--subtle); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+    .flow-step { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:12px; margin-top:8px; white-space:normal; }
+    .calc-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:12px; }
+    .calc-grid label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted); font-weight:600; }
+    .calc-result { background:var(--blue-soft); border-left:4px solid var(--blue); border-radius:8px; padding:12px 14px; font-size:13px; }
+    .note { font-size:12px; color:var(--muted); margin-top:10px; }
+    ul.plain { margin:6px 0 0; padding-left:18px; font-size:13px; } ul.plain li { margin-bottom:6px; }
+    svg text { font-family:inherit; }
+    @media (max-width:900px) {
+      .kpis,.grid-2,.grid-eq,.flow-compare,.calc-grid,.controls { grid-template-columns:1fr; }
+      .bar-item { grid-template-columns:1fr; gap:4px; }
+    }
+  </style>
+</head>
+<body><a id="site-back" href="./" style="display:block;background:#15181d;color:#fff;font:600 15px/1.3 system-ui;padding:13px 20px;text-decoration:none">← Back to the project page</a><script>if(self!==top)document.getElementById("site-back").remove()</script>
+  <div class="topbar"><div class="topbar-inner">
+    <div>
+      <div class="eyebrow">Information Systems · Munich Airport (MUC)</div>
+      <h1>A-CDM Turnaround Coordination &amp; EU 261/2004 Exposure</h1>
+      <p class="sub">A scenario model: how many minutes must A-CDM recover to keep flights under the 180-minute compensation cliff?</p>
+    </div>
+    <div class="view-switch">
+      <button class="active" data-view="model">Scenario model</button>
+      <button data-view="evidence">Evidence &amp; limits</button>
+      <button data-view="process">Process, RACI &amp; calculator</button>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <div class="banner"><strong>Synthetic data.</strong> The 20-flight wave is an invented stress-test scenario, not real MUC operations data. Results below are <em>outputs of two assumptions</em> (re-sequencing penalty and fraction recovered) — they are not measured A-CDM benefits. See the “Evidence &amp; limits” tab.</div>
+
+    <!-- ============ VIEW 1 ============ -->
+    <div id="view-model" class="view active">
+      <div class="card">
+        <div class="card-head"><h2>Assumptions (the only two inputs that create the benefit)</h2>
+          <div class="presets" id="presets"></div></div>
+        <div class="controls">
+          <div class="ctl"><label>Re-sequencing penalty <i>P</i> per missed-TOBT flight <b id="pLabel"></b></label>
+            <input id="pSlider" type="range" min="0" max="40" step="1" /></div>
+          <div class="ctl"><label>Share of that penalty A-CDM recovers <i>r</i> <b id="rLabel"></b></label>
+            <input id="rSlider" type="range" min="0" max="100" step="5" /></div>
+          <div class="rmin">Recovery <i>R = P × r</i> = <strong id="rMin"></strong> min,<br/>applied only to flights that missed TOBT.</div>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpiRow"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Exposure vs. minutes recovered (break-even view)</h2><span class="sub">Needs no assumption about P or r</span></div>
+          <div id="chart"></div>
+          <div class="note" id="chartNote"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Minutes each liable flight needs</h2></div>
+          <div class="bar-list" id="needBars"></div>
+          <div class="note">Distance of each flight to the cliff = arrival delay − extraordinary minutes − 179. Blue = already cleared at current <i>R</i>.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>All 20 flights</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; min-width:300px;">
+            <select id="terminalFilter"><option value="ALL">All terminals</option><option value="T2">Terminal 2</option><option value="T2S">Terminal 2 Satellite</option><option value="T1">Terminal 1</option></select>
+            <select id="statusFilter"><option value="ALL">All flights</option><option value="LIABLE">Liable As-Is (≥180 min after exclusions)</option><option value="STILL">Still liable at current R</option><option value="MISSED">Missed TOBT</option></select>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Flight</th><th>Route · Term</th><th>Pax (conn.)</th><th>TOBT</th><th>Primary cause</th><th>Arrival delay As-Is → To-Be</th><th>Mins to clear</th><th>EU 261 As-Is → To-Be</th></tr></thead>
+          <tbody id="flightRows"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ============ VIEW 2 ============ -->
+    <div id="view-evidence" class="view">
+      <div class="grid-eq">
+        <div class="card">
+          <div class="card-head"><h2>Reality check: is this wave typical?</h2></div>
+          <div class="bar-list" id="benchBars"></div>
+          <div class="note" id="benchNote"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Monte Carlo: how sure is the saving?</h2></div>
+          <div id="mcBox"></div>
+        </div>
+      </div>
+      <div class="grid-eq">
+        <div class="card">
+          <div class="card-head"><h2>Turnaround delay by IATA code</h2><span class="sub">Blue = controllable · Gray = extraordinary</span></div>
+          <div class="bar-list" id="causeBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>What this project does — and does not — show</h2></div>
+          <ul class="plain">
+            <li><strong>Sourced:</strong> EU 261 rules and case law; A-CDM milestone definitions; EUROCONTROL network delay averages.</li>
+            <li><strong>Assumed:</strong> the re-sequencing penalty, the recovery fraction, the 45-min connection-risk proxy, and every row of the 20-flight wave.</li>
+            <li><strong>Robust finding:</strong> because compensation is a step function, exposure depends on how many flights sit within a few minutes of the cliff — see the break-even chart.</li>
+            <li><strong>Not shown:</strong> a causal effect of A-CDM at Munich. That needs real flight-level data (see docs/05 for the data that would replace the wave).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VIEW 3 ============ -->
+    <div id="view-process" class="view">
+      <div class="card">
+        <div class="card-head"><h2>Process redesign: siloed handoffs vs. synchronized A-CDM</h2></div>
+        <div class="flow-compare">
+          <div class="flow-col"><strong style="color:var(--red)">As-Is: uncoordinated turnaround</strong>
+            <div class="flow-step">1. Baggage loading (32) or loadsheet (31) falls behind.</div>
+            <div class="flow-step" id="asis2"></div>
+            <div class="flow-step">3. The TSAT window is missed → flight re-sequenced behind other departures (penalty <i>P</i>).</div>
+            <div class="flow-step" id="asis4"></div></div>
+          <div class="flow-col"><strong style="color:var(--green)">To-Be: shared A-CDM information loop</strong>
+            <div class="flow-step">1. Ground tablet updates TOBT live whenever loading or loadsheet shifts.</div>
+            <div class="flow-step">2. FMG's A-CDM system recomputes TSAT (variable taxi time included).</div>
+            <div class="flow-step">3. Flights projected near the cliff are flagged for priority handling.</div>
+            <div class="flow-step" id="tobe4"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>5-party RACI (TOBT/TSAT synchronisation)</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Organization</th><th>Operational role</th><th>IS responsibility</th><th>RACI</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Airlines / hub control</strong></td><td>Flight readiness &amp; connection holds</td><td>Accountable for accurate TOBT</td><td><span class="pill pill-red">A</span></td></tr>
+            <tr><td><strong>Ground handlers</strong></td><td>Baggage, loadsheet, pushback tug</td><td>Update real-time ground readiness</td><td><span class="pill pill-amber">R</span></td></tr>
+            <tr><td><strong>FMG (Munich Airport)</strong></td><td>Stands &amp; variable taxi time</td><td>Computes and publishes TSAT</td><td><span class="pill pill-amber">R</span></td></tr>
+            <tr><td><strong>DFS (ATC)</strong></td><td>Start-up &amp; runway queue clearance</td><td>Issues start-up approval within the TSAT window</td><td><span class="pill pill-blue">C</span></td></tr>
+            <tr><td><strong>EUROCONTROL NM</strong></td><td>Airspace slot management</td><td>Consumes DPI, adjusts CTOT</td><td><span class="pill pill-green">I</span></td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>EU 261/2004 compensation calculator</h2></div>
+        <div class="calc-grid">
+          <label>Great-circle distance (km)<input id="cDist" type="number" value="1965" min="50" max="15000" /></label>
+          <label>Passengers<input id="cPax" type="number" value="178" min="1" max="550" /></label>
+          <label>Arrival delay (min)<input id="cDelay" type="number" value="195" min="0" max="900" /></label>
+          <label>Of which extraordinary (min)<input id="cExtra" type="number" value="0" min="0" max="900" /></label>
+          <label>Flight type<select id="cEU"><option value="1">Intra-EU</option><option value="0">Other (non-EU)</option></select></label>
+        </div>
+        <div id="calcOut" class="calc-result"></div>
+        <div class="note">Indicative model only, not legal advice. Delay caused by extraordinary circumstances is subtracted before the 3-hour test (CJEU C-315/15). Art. 7(2) allows a 50% reduction in rerouting cases; whether and how it applies to delays is not modelled — verify with legal sources.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DATA = {"meta":{"data_status":"SYNTHETIC stress-test wave - not real MUC operations data. See docs/05.","threshold_min":180,"connection_risk_proxy_min":45},"total_flights":20,"missed_tobt_updates":12,"mean_arrival_delay_min":96.5,"benchmark_check":{"coda_2023":{"avg_arrival_delay_min":16.1,"avg_delay_per_flight_min":17.5,"reactionary_share":0.46,"departure_punctuality_15min":0.679},"wave_mean_arrival_delay_vs_network":6.0},"as_is":{"liable_flights":7,"exposure_eur":672300,"connecting_pax_at_risk":907,"liable_flight_ids":["LH1854","LH1620","LH1982","LH722","LH452","EW1902","LH1792"]},"scenarios":{"conservative":{"penalty_min":15,"fraction":0.5,"recovery_min":7.5,"mean_arrival_delay_min":92.0,"liable_flights":4,"exposure_eur":379900,"saving_eur":292400,"connecting_pax_at_risk":867,"cleared":["LH722","EW1902","LH1792"],"still_liable":["LH1854","LH1620","LH1982","LH452"]},"base":{"penalty_min":20,"fraction":0.75,"recovery_min":15.0,"mean_arrival_delay_min":87.5,"liable_flights":1,"exposure_eur":71200,"saving_eur":601100,"connecting_pax_at_risk":783,"cleared":["LH1854","LH1620","LH722","LH452","EW1902","LH1792"],"still_liable":["LH1982"]},"optimistic":{"penalty_min":25,"fraction":1.0,"recovery_min":25.0,"mean_arrival_delay_min":81.5,"liable_flights":0,"exposure_eur":0,"saving_eur":672300,"connecting_pax_at_risk":717,"cleared":["LH1854","LH1620","LH1982","LH722","LH452","EW1902","LH1792"],"still_liable":[]}},"monte_carlo":{"runs":10000,"seed":261,"noise_sd_min":8.0,"asis_eur":{"mean":568136,"p10":423900,"p50":600300,"p90":672300},"tobe_eur":{"mean":165050,"p10":0,"p50":143200,"p90":350300},"saving_eur":{"mean":403086,"p10":189600,"p50":410300,"p90":601100},"share_of_exposure_removed":0.709,"prob_tobe_exposure_zero":0.156},"break_even":{"min_recovery_for_zero_exposure_min":16},"flights":[{"id":"LH1940","route":"MUC-BER","term":"T2","km":480,"eu":true,"pax":168,"conn":62,"missed":false,"turn":14,"code":"11","cat":"Passenger/Check-in","exempt":false,"extra":0,"arr":18},{"id":"LH2012","route":"MUC-FRA","term":"T2","km":300,"eu":true,"pax":182,"conn":84,"missed":true,"turn":42,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":58},{"id":"LH1854","route":"MUC-MAD","term":"T2","km":1495,"eu":true,"pax":174,"conn":55,"missed":true,"turn":148,"code":"41","cat":"Aircraft Technical Defect","exempt":false,"extra":0,"arr":192},{"id":"LH1620","route":"MUC-ATH","term":"T2","km":1515,"eu":true,"pax":186,"conn":71,"missed":true,"turn":155,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":188},{"id":"LH2416","route":"MUC-LHR","term":"T2S","km":940,"eu":false,"pax":190,"conn":92,"missed":false,"turn":12,"code":"81","cat":"ATFM En-Route Capacity","exempt":true,"extra":12,"arr":22},{"id":"LH1982","route":"MUC-LIS","term":"T2","km":1965,"eu":true,"pax":178,"conn":48,"missed":true,"turn":142,"code":"31","cat":"Loadsheet/Docs Late","exempt":false,"extra":0,"arr":195},{"id":"LH722","route":"MUC-PEK","term":"T2S","km":7720,"eu":false,"pax":294,"conn":165,"missed":true,"turn":160,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":185},{"id":"LH410","route":"MUC-JFK","term":"T2S","km":6480,"eu":false,"pax":310,"conn":180,"missed":false,"turn":25,"code":"81","cat":"ATFM En-Route Capacity","exempt":true,"extra":25,"arr":38},{"id":"LH452","route":"MUC-LAX","term":"T2S","km":9620,"eu":false,"pax":318,"conn":172,"missed":true,"turn":146,"code":"41","cat":"Aircraft Technical Defect","exempt":false,"extra":0,"arr":190},{"id":"EW1902","route":"MUC-PMI","term":"T1","km":1215,"eu":true,"pax":176,"conn":12,"missed":true,"turn":130,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":184},{"id":"AF1423","route":"MUC-CDG","term":"T1","km":685,"eu":true,"pax":154,"conn":34,"missed":false,"turn":18,"code":"89","cat":"Airport/ATC Pushback","exempt":true,"extra":18,"arr":26},{"id":"BA951","route":"MUC-LHR","term":"T1","km":940,"eu":false,"pax":162,"conn":40,"missed":true,"turn":35,"code":"11","cat":"Passenger/Check-in","exempt":false,"extra":0,"arr":52},{"id":"LH1792","route":"MUC-IST","term":"T2","km":1580,"eu":false,"pax":180,"conn":68,"missed":true,"turn":138,"code":"31","cat":"Loadsheet/Docs Late","exempt":false,"extra":0,"arr":186},{"id":"LH2306","route":"MUC-AMS","term":"T2","km":665,"eu":true,"pax":148,"conn":58,"missed":false,"turn":5,"code":"0","cat":"On-Time","exempt":false,"extra":0,"arr":0},{"id":"LH1684","route":"MUC-OTP","term":"T2","km":1185,"eu":true,"pax":164,"conn":64,"missed":false,"turn":28,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":40},{"id":"LH1908","route":"MUC-BCN","term":"T2","km":1095,"eu":true,"pax":184,"conn":52,"missed":true,"turn":145,"code":"89","cat":"Airport/ATC Pushback","exempt":true,"extra":145,"arr":185},{"id":"LH714","route":"MUC-HND","term":"T2S","km":9360,"eu":false,"pax":288,"conn":154,"missed":false,"turn":15,"code":"0","cat":"On-Time","exempt":false,"extra":0,"arr":12},{"id":"LH2138","route":"MUC-STR","term":"T2","km":195,"eu":true,"pax":112,"conn":74,"missed":true,"turn":48,"code":"31","cat":"Loadsheet/Docs Late","exempt":false,"extra":0,"arr":76},{"id":"KL1794","route":"MUC-AMS","term":"T1","km":665,"eu":true,"pax":158,"conn":44,"missed":false,"turn":14,"code":"11","cat":"Passenger/Check-in","exempt":false,"extra":0,"arr":19},{"id":"LH1760","route":"MUC-FCO","term":"T2","km":730,"eu":true,"pax":175,"conn":66,"missed":true,"turn":44,"code":"32","cat":"Ramp Loading/Baggage","exempt":false,"extra":0,"arr":65}]};
+const $ = (id) => document.getElementById(id);
+const eur = (n) => "€" + Math.round(n).toLocaleString("en-US");
+const THRESH = DATA.meta.threshold_min;
+const tier = (d, eu) => d <= 1500 ? 250 : (eu || d <= 3500 ? 400 : 600);
+const liable = (arr, ex) => arr - ex >= THRESH;
+const recov = (f, R) => f.missed ? Math.min(R, Math.max(0, f.arr - f.extra)) : 0;
+
+function evaluate(R) {
+  let asis = 0, tobe = 0, nA = 0, nB = 0, dA = 0, dB = 0;
+  for (const f of DATA.flights) {
+    const t = tier(f.km, f.eu) * f.pax, d2 = Math.max(0, f.arr - recov(f, R));
+    dA += f.arr; dB += d2;
+    if (liable(f.arr, f.extra)) { asis += t; nA++; }
+    if (liable(d2, f.extra)) { tobe += t; nB++; }
+  }
+  const n = DATA.flights.length;
+  return { asis, tobe, nA, nB, dA: dA / n, dB: dB / n, saving: asis - tobe };
+}
+const needed = (f) => liable(f.arr, f.extra) ? f.arr - f.extra - (THRESH - 1) : null;
+
+/* ---------- state ---------- */
+const PRESETS = DATA.scenarios;
+let P = PRESETS.base.penalty_min, r = PRESETS.base.fraction;
+
+function setPresets() {
+  $("presets").innerHTML = Object.entries(PRESETS).map(([k, v]) =>
+    `<button class="btn" data-k="${k}">${k[0].toUpperCase() + k.slice(1)} (P=${v.penalty_min}, r=${Math.round(v.fraction * 100)}%)</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b => b.onclick = () => { const v = PRESETS[b.dataset.k]; P = v.penalty_min; r = v.fraction; render(); });
+}
+
+function renderKpis(R, e) {
+  const stillIds = DATA.flights.filter(f => liable(Math.max(0, f.arr - recov(f, R)), f.extra)).map(f => f.id);
+  $("kpiRow").innerHTML = [
+    ["As-Is EU 261 exposure", eur(e.asis), `${e.nA} flights ≥180 min`, "var(--red)"],
+    ["To-Be exposure at current R", eur(e.tobe), `${e.nB} flight${e.nB === 1 ? "" : "s"} still liable${stillIds.length ? ": " + stillIds.join(", ") : ""}`, e.tobe ? "var(--amber)" : "var(--green)"],
+    ["Modelled saving", eur(e.saving), `${e.asis ? Math.round(100 * e.saving / e.asis) : 0}% of As-Is exposure`, "var(--green)"],
+    ["Mean arrival delay", `${e.dA.toFixed(1)} → ${e.dB.toFixed(1)} min`, `${(e.dA - e.dB).toFixed(1)} min on average`, "var(--text)"],
+  ].map(([l, v, s, c]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val" style="color:${c}">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
+}
+
+function renderChart(R) {
+  const W = 640, H = 300, m = { l: 58, r: 16, t: 14, b: 40 }, maxR = 40, maxY = DATA.as_is.exposure_eur * 1.05;
+  const x = (v) => m.l + (v / maxR) * (W - m.l - m.r), y = (v) => H - m.b - (v / maxY) * (H - m.t - m.b);
+  const pts = []; for (let k = 0; k <= maxR; k++) pts.push([k, evaluate(k).tobe]);
+  let d = `M ${x(0)} ${y(pts[0][1])}`;
+  for (let i = 1; i < pts.length; i++) d += ` L ${x(pts[i][0])} ${y(pts[i - 1][1])} L ${x(pts[i][0])} ${y(pts[i][1])}`;
+  const be = pts.find(p => p[1] === 0)[0], cur = evaluate(R).tobe;
+  const yt = [0, 0.25, 0.5, 0.75, 1].map(f => f * DATA.as_is.exposure_eur);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Exposure versus minutes recovered">`;
+  yt.forEach(v => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${m.l - 8}" y="${y(v) + 4}" font-size="11" fill="#64748b" text-anchor="end">€${Math.round(v / 1000)}k</text>`);
+  for (let k = 0; k <= maxR; k += 5) s += `<text x="${x(k)}" y="${H - m.b + 16}" font-size="11" fill="#64748b" text-anchor="middle">${k}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" font-size="12" fill="#64748b" text-anchor="middle">Minutes recovered on each missed-TOBT flight (R)</text>`;
+  s += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.5"/>`;
+  s += `<line x1="${x(be)}" x2="${x(be)}" y1="${m.t}" y2="${H - m.b}" stroke="#15803d" stroke-dasharray="4 4"/><text x="${x(be) + 6}" y="${m.t + 12}" font-size="12" fill="#15803d" font-weight="700">Break-even: ${be} min</text>`;
+  s += `<line x1="${x(Math.min(R, maxR))}" x2="${x(Math.min(R, maxR))}" y1="${m.t}" y2="${H - m.b}" stroke="#b45309" stroke-dasharray="2 3"/><circle cx="${x(Math.min(R, maxR))}" cy="${y(cur)}" r="5" fill="#b45309"/>`;
+  s += `<text x="${x(Math.min(R, maxR)) + 8}" y="${y(cur) - 8}" font-size="12" fill="#b45309" font-weight="700">R = ${R.toFixed(1)} min → ${eur(cur)}</text></svg>`;
+  $("chart").innerHTML = s;
+  const first = pts.find(p => p[1] < DATA.as_is.exposure_eur)[0];
+  $("chartNote").textContent = `Each drop is a flight crossing below 180 min. All ${DATA.as_is.liable_flights} liable flights missed TOBT, so recovery on those flights is what matters. Recovering fewer than ${first} min clears nothing; ${be} min clears every one of them.`;
+}
+
+function renderNeed(R) {
+  const L = DATA.flights.filter(f => needed(f) !== null).sort((a, b) => needed(a) - needed(b)), mx = Math.max(...L.map(needed));
+  $("needBars").innerHTML = L.map(f => { const n = needed(f), ok = recov(f, R) >= n;
+    return `<div class="bar-item" style="grid-template-columns:90px 1fr 70px"><span><strong>${f.id}</strong> ${f.route.split("-")[1]}</span><div class="track"><div class="fill" style="width:${100 * n / mx}%;background:${ok ? "var(--blue)" : "var(--red)"}"></div></div><span style="text-align:right">${n} min ${ok ? "✓" : ""}</span></div>`; }).join("");
+}
+
+function renderTable(R) {
+  const tF = $("terminalFilter").value, sF = $("statusFilter").value;
+  const rows = DATA.flights.filter(f => {
+    const d2 = Math.max(0, f.arr - recov(f, R)), a = liable(f.arr, f.extra), b = liable(d2, f.extra);
+    return (tF === "ALL" || f.term === tF) && (sF === "ALL" || (sF === "LIABLE" && a) || (sF === "STILL" && b) || (sF === "MISSED" && f.missed));
+  }).map(f => {
+    const d2 = Math.max(0, f.arr - recov(f, R)), a = liable(f.arr, f.extra), b = liable(d2, f.extra), t = tier(f.km, f.eu) * f.pax, n = needed(f);
+    return `<tr><td><strong>${f.id}</strong></td><td>${f.route} · ${f.term}</td><td>${f.pax} (${f.conn})</td>
+      <td>${f.missed ? '<span class="pill pill-red">missed</span>' : '<span class="pill pill-green">on time</span>'}</td>
+      <td>${f.code === "0" ? "—" : f.code + " · " + f.cat}${f.exempt ? ' <span class="pill pill-gray">extraordinary</span>' : ""}</td>
+      <td>${f.arr} → <strong>${d2.toFixed(0)}</strong></td><td>${n === null ? "—" : n}</td>
+      <td>${a ? `<span style="color:var(--red)">${eur(t)}</span>` : "€0"} → ${b ? `<span style="color:var(--red)">${eur(t)}</span>` : '<span style="color:var(--green)">€0</span>'}</td></tr>`;
+  });
+  $("flightRows").innerHTML = rows.join("") || '<tr><td colspan="8" class="sub">No flights match.</td></tr>';
+}
+
+function render() {
+  const R = P * r;
+  $("pSlider").value = P; $("rSlider").value = Math.round(r * 100);
+  $("pLabel").textContent = P + " min"; $("rLabel").textContent = Math.round(r * 100) + "%"; $("rMin").textContent = R.toFixed(1);
+  const e = evaluate(R); renderKpis(R, e); renderChart(R); renderNeed(R); renderTable(R); renderProcess(e);
+}
+
+function renderProcess(e) {
+  $("asis2").textContent = `2. TOBT is not updated on time (${DATA.missed_tobt_updates} of ${DATA.total_flights} flights in this wave).`;
+  $("asis4").innerHTML = `4. ${DATA.as_is.liable_flights} flights arrive ≥180 min late → <strong>${eur(DATA.as_is.exposure_eur)}</strong> statutory exposure.`;
+  $("tobe4").innerHTML = `4. At R = ${(P * r).toFixed(1)} min: <strong>${e.nB} flight(s) still liable, ${eur(e.tobe)}</strong> (break-even ${DATA.break_even.min_recovery_for_zero_exposure_min} min).`;
+}
+
+function renderEvidence() {
+  const b = DATA.benchmark_check, w = DATA.mean_arrival_delay_min, c = b.coda_2023.avg_arrival_delay_min, mx = Math.max(w, c);
+  $("benchBars").innerHTML = [["This wave (mean arrival delay)", w, "var(--red)"], ["EUROCONTROL CODA 2023 network", c, "var(--blue)"]].map(([l, v, col]) =>
+    `<div class="bar-item" style="grid-template-columns:190px 1fr 64px"><span>${l}</span><div class="track"><div class="fill" style="width:${100 * v / mx}%;background:${col}"></div></div><span style="text-align:right"><strong>${v} min</strong></span></div>`).join("");
+  $("benchNote").innerHTML = `The wave's mean arrival delay is <strong>${b.wave_mean_arrival_delay_vs_network}×</strong> the network average. It is a deliberately delay-heavy <em>stress scenario</em>, not a typical morning wave; absolute euro figures must not be extrapolated to MUC as a whole.`;
+  const m = DATA.monte_carlo, lo = m.saving_eur.p10, hi = m.saving_eur.p90, top = DATA.as_is.exposure_eur;
+  $("mcBox").innerHTML = `
+    <div class="sub" style="margin-bottom:8px">${m.runs.toLocaleString()} runs · penalty per flight ~ Triangular(10, 30; mode 20) min · recovered share ~ Uniform(50%, 100%) · ±${m.noise_sd_min} min noise on every arrival delay</div>
+    <div class="track" style="height:18px;position:relative"><div style="position:absolute;left:${100 * lo / top}%;width:${100 * (hi - lo) / top}%;height:100%;background:var(--blue);opacity:.35;border-radius:999px"></div>
+      <div style="position:absolute;left:${100 * m.saving_eur.p50 / top}%;width:3px;height:100%;background:var(--blue)"></div></div>
+    <div class="sub" style="display:flex;justify-content:space-between;margin-top:4px"><span>€0</span><span>As-Is exposure ${eur(top)}</span></div>
+    <ul class="plain"><li>Median saving <strong>${eur(m.saving_eur.p50)}</strong>; 80% interval <strong>${eur(lo)} – ${eur(hi)}</strong>.</li>
+    <li>On average <strong>${Math.round(100 * m.share_of_exposure_removed)}%</strong> of exposure removed, not 100%.</li>
+    <li>Probability that <em>no</em> exposure remains: <strong>${Math.round(100 * m.prob_tobe_exposure_zero)}%</strong>.</li></ul>`;
+  const ex = {}; DATA.flights.forEach(f => { if (f.code !== "0") { const o = ex[f.code] = ex[f.code] || { cat: f.cat, min: 0, exempt: f.exempt }; o.min += f.turn; } });
+  const list = Object.entries(ex).sort((a, b) => b[1].min - a[1].min), mx2 = list[0][1].min;
+  $("causeBars").innerHTML = list.map(([k, o]) => `<div class="bar-item"><span>${k} · ${o.cat}</span><div class="track"><div class="fill" style="width:${100 * o.min / mx2}%;background:${o.exempt ? "var(--gray)" : "var(--blue)"}"></div></div><span style="text-align:right">${o.min} min</span></div>`).join("");
+}
+
+function updateCalc() {
+  const d = +$("cDist").value || 0, p = +$("cPax").value || 0, del = +$("cDelay").value || 0, ex = +$("cExtra").value || 0, eu = $("cEU").value === "1";
+  const eff = Math.max(0, del - ex), t = tier(d, eu), ok = eff >= THRESH;
+  $("calcOut").innerHTML = ok
+    ? `<strong>Compensation due: ${eur(t * p)}</strong> (${p} pax × €${t}). Effective delay ${eff} min = ${del} − ${ex} extraordinary; ${eff - THRESH + 1} min past the cliff.`
+    : `<strong>No compensation: €0.</strong> Effective delay ${eff} min (${del} − ${ex} extraordinary) is ${THRESH - eff} min below the 180-min threshold. Potential exposure would be ${eur(t * p)}.`;
+}
+
+$("pSlider").oninput = (e) => { P = +e.target.value; render(); };
+$("rSlider").oninput = (e) => { r = +e.target.value / 100; render(); };
+$("terminalFilter").onchange = $("statusFilter").onchange = () => renderTable(P * r);
+["cDist", "cPax", "cDelay", "cExtra", "cEU"].forEach(id => $(id).oninput = $(id).onchange = updateCalc);
+document.querySelectorAll(".view-switch button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".view-switch button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
+});
+setPresets(); render(); renderEvidence(); updateCalc();
+</script>
+</body>
+</html>

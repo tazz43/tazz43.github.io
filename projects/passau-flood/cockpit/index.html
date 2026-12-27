@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dreiflüsse-Leitstand · Passau Hydro-KRITIS & Process-Mining IS</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body><a id="site-back" href="../" style="display:block;background:#15181d;color:#fff;font:600 15px/1.3 system-ui;padding:13px 20px;text-decoration:none">← Back to the project page</a><script>if(self!==top)document.getElementById("site-back").remove()</script>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PAS-IS</div>
+      <div>
+        <h1>Dreiflüsse-Leitstand <span class="subtitle">Passau Hydro-KRITIS &amp; Process-Mining Decision Support</span></h1>
+        <p class="meta-line">Information Systems Architecture · HND Bayern / PEGELONLINE WSV · BPMN Conformance &amp; Exact Dispatch</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="scenarioSelect" aria-label="Select flood scenario"></select>
+      <button id="liveSyncBtn" class="btn btn-secondary" title="Query live PEGELONLINE WSV REST API">Sync Live PEGELONLINE</button>
+      <div id="globalAlertBadge" class="alert-pill ms-0">Loading...</div>
+    </div>
+  </header>
+
+  <section class="control-strip">
+    <div class="gauge-control">
+      <div class="gauge-header">
+        <span class="river-tag donau">Donau · Passau (WSV 10091008)</span>
+        <strong id="donauValLabel">998 cm</strong>
+      </div>
+      <input id="donauSlider" type="range" min="380" max="1350" value="998" step="5" />
+      <div class="gauge-sub" id="donauSub">MW 490 · MS1 700 · MS3 770 · MS4 850</div>
+    </div>
+
+    <div class="gauge-control">
+      <div class="gauge-header">
+        <span class="river-tag inn">Inn · Marienbrücke</span>
+        <strong id="innValLabel">700 cm</strong>
+      </div>
+      <input id="innSlider" type="range" min="220" max="950" value="700" step="5" />
+      <div class="gauge-sub" id="innSub">MW 335 · MS1 540 · MS3 680 · MS4 750</div>
+    </div>
+
+    <div class="gauge-control">
+      <div class="gauge-header">
+        <span class="river-tag ilz">Ilz · Kalteneck Zufluss</span>
+        <strong id="ilzValLabel">335 cm</strong>
+      </div>
+      <input id="ilzSlider" type="range" min="90" max="450" value="335" step="5" />
+      <div class="gauge-sub" id="ilzSub">MW 145 · MS1 280 · MS3 320 · MS4 380</div>
+    </div>
+
+    <div class="confluence-box">
+      <div class="conf-label">Donau level used by the risk model</div>
+      <div class="conf-value" id="effectiveDonauLabel">1025 cm in risk model</div>
+      <div class="conf-detail" id="backwaterDetail">+27 cm assumed allowance</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="lagebild">1. Lagebild &amp; Spatial Twin</button>
+    <button class="tab" data-tab="kritis">2. KRITIS Cascade Matrix</button>
+    <button class="tab" data-tab="process">3. Process Mining &amp; BPMN</button>
+    <button class="tab" data-tab="optimizer">4. Dispatch Optimizer</button>
+    <button class="tab" data-tab="report">5. Lagebericht &amp; Audit</button>
+    <button class="tab" data-tab="is-case">6. IS Governance &amp; DSR</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: LAGEBILD -->
+    <section id="tab-lagebild" class="tab-panel active">
+      <div class="kpi-row" id="hydroKpiRow"></div>
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-head">
+            <h2>Passau Dreiflüsse Spatial KRITIS Twin</h2>
+            <span class="legend">
+              <i class="dot nom"></i>Nominal
+              <i class="dot elev"></i>Elevated
+              <i class="dot high"></i>High
+              <i class="dot crit"></i>Critical
+            </span>
+          </div>
+          <div id="passauMapContainer" class="svg-frame"></div>
+          <div id="selectedNodeInspector" class="inspector-bar">
+            Click any KRITIS node on the Passau river map to inspect direct vs. cascading risk drivers.
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Scenario Hydrograph (Donau / Inn / Ilz)</h2>
+              <span class="badge-muted" id="scenarioTypeBadge">Benchmark</span>
+            </div>
+            <div id="hydrographContainer" class="svg-frame small-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Bridge &amp; Evacuation Corridors</h2>
+            </div>
+            <div id="bridgeStatusList" class="bridge-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Triggered Official HND / LfU Marks</h2>
+            </div>
+            <ul id="marksList" class="marks-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KRITIS CASCADE -->
+    <section id="tab-kritis" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Cascading Dependency &amp; Exposure Matrix (16 Passau KRITIS Assets)</h2>
+          <span class="badge-muted">Direct Exposure + Directed 3-Hop Dependency Propagation</span>
+        </div>
+        <div class="table-wrap">
+          <table id="kritisTable">
+            <thead>
+              <tr>
+                <th>Asset / Sector</th>
+                <th>River</th>
+                <th>Level / Fail</th>
+                <th>Direct Risk</th>
+                <th>Cascade Added</th>
+                <th>Total Risk</th>
+                <th>Status</th>
+                <th>Upstream Cascade Drivers</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROCESS MINING -->
+    <section id="tab-process" class="tab-panel">
+      <div class="pm-toolbar">
+        <div>
+          <h2>ILS / SÄE Crisis-Response Process Mining</h2>
+          <p class="muted-note" id="pmDisclaimer"></p>
+        </div>
+        <div class="pm-filter">
+          <label for="pmMsFilter">Filter cases:</label>
+          <select id="pmMsFilter">
+            <option value="all">All Meldestufen (16 cases)</option>
+            <option value="2">Meldestufe ≥ 2</option>
+            <option value="3">Meldestufe ≥ 3</option>
+            <option value="4">Meldestufe 4 (Katastrophenfall)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="pmKpiRow"></div>
+
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-head">
+            <h2>Directly-Follows Graph (DFG) &amp; SLA Bottlenecks</h2>
+            <span class="badge-muted">Median transition times (min) · Red = SLA breach hotspot</span>
+          </div>
+          <div id="dfgContainer" class="svg-frame"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>IS Redesign Recommendations</h2>
+          </div>
+          <div id="pmRecommendations" class="rec-list"></div>
+          <h3 class="subhead">Discovered Process Variants</h3>
+          <div class="table-wrap compact">
+            <table id="variantsTable">
+              <thead>
+                <tr>
+                  <th>Var</th>
+                  <th>Cases</th>
+                  <th>Lead Time</th>
+                  <th>Fitness</th>
+                  <th>Conformant</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h2>Case-Level BPMN Conformance &amp; SLA Audit</h2>
+        </div>
+        <div class="table-wrap">
+          <table id="casesTable">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Campaign</th>
+                <th>MS</th>
+                <th>Lead (min)</th>
+                <th>Fitness</th>
+                <th>Deviations &amp; SLA Breaches</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OPTIMIZER -->
+    <section id="tab-optimizer" class="tab-panel">
+      <div class="card mb-16">
+        <div class="card-head">
+          <h2>Municipal Resource Constraints (Bauhof / Feuerwehr / THW Passau)</h2>
+          <button id="runOptBtn" class="btn btn-primary">Run Exact Dispatch Optimizer</button>
+        </div>
+        <div class="budget-grid">
+          <label>Mobile Barriers (m): <strong id="lblBarrier">800</strong>
+            <input id="optBarrier" type="range" min="150" max="1600" step="50" value="800" />
+          </label>
+          <label>THW High-Capacity Pumps: <strong id="lblPumps">18</strong>
+            <input id="optPumps" type="range" min="4" max="36" step="1" value="18" />
+          </label>
+          <label>Sandbag Pallets: <strong id="lblSandbags">180</strong>
+            <input id="optSandbags" type="range" min="40" max="360" step="10" value="180" />
+          </label>
+          <label>Response Crews: <strong id="lblCrews">18</strong>
+            <input id="optCrews" type="range" min="4" max="36" step="1" value="18" />
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="optKpiRow"></div>
+
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-head">
+            <h2>Optimal Priority Dispatch Sequence</h2>
+            <span class="badge-muted">Exact optimum of the risk model</span>
+          </div>
+          <div class="table-wrap">
+            <table id="dispatchTable">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Sector / Asset</th>
+                  <th>Barriers</th>
+                  <th>Pumps</th>
+                  <th>Sandbags</th>
+                  <th>Crews</th>
+                  <th>Contribution</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Inventory Utilization</h2>
+            </div>
+            <div id="utilizationBars" class="util-bars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Deferred / Uncovered Sectors</h2>
+            </div>
+            <div id="deferredList" class="deferred-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORT & AUDIT -->
+    <section id="tab-report" class="tab-panel">
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-head">
+            <h2>Generated Katastrophenschutz &amp; IS Lagebericht</h2>
+            <div class="btn-row">
+              <button id="refreshReportBtn" class="btn btn-secondary">Regenerate Briefing</button>
+              <button id="downloadReportBtn" class="btn btn-primary">Download .md</button>
+            </div>
+          </div>
+          <pre id="reportPreview" class="report-pre"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>SQLite Simulation &amp; Dispatch Audit Trail</h2>
+          </div>
+          <div class="table-wrap">
+            <table id="auditTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Timestamp</th>
+                  <th>Mode</th>
+                  <th>Donau / Inn / Ilz</th>
+                  <th>Risk-model Donau</th>
+                  <th>MS</th>
+                  <th>Mean Risk</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: IS GOVERNANCE & DSR -->
+    <section id="tab-is-case" class="tab-panel">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-title">Methodology</div>
+          <div class="kpi-val">DSR</div>
+          <div class="kpi-sub">Hevner et al. (Relevance, Rigor, Design Cycles)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Process Redesign</div>
+          <div class="kpi-val">62.5% → &gt;95%</div>
+          <div class="kpi-sub">Target BPMN conformance via MS2 auto-triggers</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Compliance Alignment</div>
+          <div class="kpi-val">4 Frameworks</div>
+          <div class="kpi-sub">BayKatSG · BSI-KritisV · EU 2007/60/EC · DSGVO</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">2024 Benchmark Value</div>
+          <div class="kpi-val">-23.3% Risk</div>
+          <div class="kpi-sub">Mean modelled network risk vs. unprotected</div>
+        </div>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-head">
+            <h2>Stakeholder &amp; RACI Governance Matrix (Passau)</h2>
+            <span class="badge-muted">Organizational IS Layer</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stakeholder</th>
+                  <th>Information Need</th>
+                  <th>RACI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>HND Bayern / WSV</strong></td><td>Telemetry &amp; official Meldestufen (MS1–MS4)</td><td><span class="pill NOMINAL">I · Provider</span></td></tr>
+                <tr><td><strong>ILS Passau</strong></td><td>Automated triage alerts &amp; SLA deadline warnings</td><td><span class="pill ELEVATED">R · Triage</span></td></tr>
+                <tr><td><strong>SÄE Krisenstab</strong></td><td>Unified Lagebild, bridge status &amp; dispatch approval</td><td><span class="pill CRITICAL">A · Command</span></td></tr>
+                <tr><td><strong>THW &amp; Feuerwehr</strong></td><td>Ranked sector dispatch plan &amp; crew allocation</td><td><span class="pill ELEVATED">R · Execution</span></td></tr>
+                <tr><td><strong>Städtischer Bauhof</strong></td><td>Predictive MS2 sandbag &amp; Dammbalken pre-staging</td><td><span class="pill ELEVATED">R · Logistics</span></td></tr>
+                <tr><td><strong>Stadtwerke Passau</strong></td><td>Upstream-to-downstream KRITIS grid cascade alerts</td><td><span class="pill HIGH">C · Utility</span></td></tr>
+                <tr><td><strong>Klinikum &amp; Uni Passau</strong></td><td>Access corridor &amp; substation continuity status</td><td><span class="pill NOMINAL">I · Informed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>As-Is vs. To-Be Business Process Redesign</h2>
+              <span class="badge-muted">BPMN 2.0 Transformation</span>
+            </div>
+            <div class="rec-list">
+              <div class="rec-item">
+                <strong>As-Is Bottleneck (synthetic log):</strong>
+                <div class="muted-note">Sequential phone/radio handoffs wait until MS3/MS4: <code>Sandbag_Logistics_Trigger</code> averages 117.0 min median (143.2 min p90) vs. 110 min SLA, with 3 SÄE precedence deviations.</div>
+              </div>
+              <div class="rec-item">
+                <strong>To-Be IS Intervention:</strong>
+                <div class="muted-note">HND MS2 threshold triggers parallel Bauhof sandbag pre-staging + NINA draft alerts while enforcing digital SÄE BPMN gateways before promenade closures.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Regulatory &amp; Governance Alignment</h2>
+            </div>
+            <ul class="marks-list">
+              <li><strong>BayKatSG:</strong> Automates MS4 Katastrophenfall flags &amp; SÄE Lagebericht exports.</li>
+              <li><strong>BSI-KritisV:</strong> Models cross-sector dependencies across Energy, Water, Transport, and Healthcare.</li>
+              <li><strong>EU Floods Directive (2007/60/EC):</strong> Integrates LfU hazard marks (630–900 cm) with citizen NINA SLA tracking.</li>
+              <li><strong>DSGVO (Privacy by Design):</strong> Zero PII stored—only aggregate sector exposure &amp; organizational role IDs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h2>Multi-Scenario Evaluation Matrix (All 4 Passau Benchmarks)</h2>
+          <span class="badge-muted">Standard Inventory: 800m Barriers · 18 Pumps · 180 Sandbag Pallets · 18 Crews</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Donau / Inn / Ilz</th>
+                <th>Risk-model Donau</th>
+                <th>MS</th>
+                <th>Unprotected Risk</th>
+                <th>Alphabetical</th>
+                <th>Optimized Risk</th>
+                <th>Weighted Risk Cut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Normalwasser Baseline</strong></td><td>490 / 335 / 145 cm</td><td>490 cm</td><td>MS 0</td><td>0.000</td><td>0.000</td><td>0.000</td><td>–</td></tr>
+              <tr><td><strong>Spring Surge (MS2)</strong></td><td>765 / 610 / 295 cm</td><td>773 cm (+8)</td><td>MS 2</td><td>0.476</td><td>0.324</td><td>0.328 (-31.1%)</td><td>34.6%</td></tr>
+              <tr><td><strong>Pfingsthochwasser 2024</strong></td><td>998 / 700 / 335 cm</td><td>1,025 cm (+27)</td><td>MS 4</td><td>0.836</td><td>0.770</td><td><strong>0.642 (-23.3%)</strong></td><td><strong>34.9%</strong></td></tr>
+              <tr><td><strong>Jahrhunderthochwasser 2013</strong></td><td>1,289 / 890 / 410 cm</td><td>1,339 cm (+50)</td><td>MS 4</td><td>0.981</td><td>0.934</td><td>0.874 (-10.9%)</td><td>13.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
