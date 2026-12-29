@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airline disruption: hold, swap or accept?</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #dbe4ef;
+      --navy: #0b132b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --sky: #0284c7;
+      --amber: #d97706;
+      --gold: #f59e0b;
+      --red: #dc2626;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .occ-bar {
+      background: linear-gradient(125deg, #0b132b 0%, #1c2541 60%, #0369a1 100%);
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .occ-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .callsign {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 21px; font-weight: 800; }
+    .occ-sub { margin: 3px 0 0; font-size: 13px; color: #cbd5e1; }
+    .view-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .view-tabs button {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-tabs button.active { background: #fff; color: var(--navy); box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 22px 28px 56px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* WHAT-IF DECISION ENGINE PANEL */
+    .engine-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+    .engine-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-run {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .btn-run:hover { filter: brightness(1.08); }
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .in-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+    .in-head { display: flex; justify-content: space-between; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .in-box input[type="range"] { width: 100%; accent-color: var(--sky); cursor: pointer; }
+    .in-box select, .in-box input[type="number"] {
+      width: 100%; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 5px 8px; font-size: 12.5px;
+    }
+
+    .rec-banner {
+      background: linear-gradient(90deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 1px solid #a7f3d0;
+      border-left: 5px solid var(--green);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .rec-banner h3 { margin: 0 0 6px; font-size: 14px; color: #065f46; }
+    .rec-banner ul { margin: 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--sky);
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .kpi.k-green { border-top-color: var(--green); }
+    .kpi.k-amber { border-top-color: var(--amber); }
+    .kpi.k-red { border-top-color: var(--red); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 25px; font-weight: 800; margin: 4px 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+
+    .tail-list { display: flex; flex-direction: column; gap: 10px; }
+    .tail-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .legs-chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .leg-strip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--green);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .leg-strip.late { border-left-color: var(--amber); background: #fffbeb; }
+    .leg-strip.ftl { border-left-color: var(--red); background: #fef2f2; }
+    .leg-strip.swapped { border-left-color: var(--sky); background: #f0f9ff; }
+    .leg-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px; }
+
+    .mc-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 165px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .mc-track { height: 14px; background: #eef2f6; border-radius: 999px; position: relative; }
+    .mc-band { position: absolute; top: 2px; height: 10px; border-radius: 999px; opacity: 0.45; }
+    .mc-dot { position: absolute; top: 1px; width: 12px; height: 12px; border-radius: 50%; transform: translateX(-50%); border: 2px solid #fff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #eef2f6; text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .p-green { background: #dcfce7; color: #15803d; }
+    .p-red { background: #fee2e2; color: #b91c1c; }
+    .p-amber { background: #fef3c7; color: #b45309; }
+    .p-sky { background: #e0f2fe; color: #0369a1; }
+
+    @media (max-width: 960px) {
+      .kpis, .grid-2, .tail-row, .legs-chain, .mc-row { grid-template-columns: 1fr; }
+    }
+      .mc-row { grid-template-columns: 190px 1fr 210px; }
+    .table-wrap { overflow-x: auto; }
+    .inputs-grid { grid-template-columns: repeat(4, 1fr); }
+    .card, .legs-chain, .leg-strip { min-width: 0; }
+    .in-head strong { white-space: nowrap; }
+    .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+    .view { display: none; } .view.active { display: block; }
+    @media (max-width: 960px) { .mc-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .grid-2, .tail-row, .legs-chain, .kpis { grid-template-columns: minmax(0, 1fr); } .inputs-grid { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); } }
+  </style>
+</head>
+<body><a id="site-back" href="./" style="display:block;background:#15181d;color:#fff;font:600 15px/1.3 system-ui;padding:13px 20px;text-decoration:none">← Back to the project page</a><script>if(self!==top)document.getElementById("site-back").remove()</script>
+  <div class="occ-bar">
+    <div class="occ-inner">
+      <div>
+        <div class="callsign">Decision support · synthetic data</div>
+        <h1>Airline disruption: hold, swap or accept?</h1>
+        <p class="occ-sub">18 flights, 8 connections, one bad morning in Munich. Which departures should wait, and is a spare aircraft worth it?</p>
+      </div>
+      <div class="view-tabs">
+        <button class="active" data-view="plan">Plan</button>
+        <button data-view="rules">Crew hours &amp; limits</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="view-plan" class="view active">
+      <div class="engine-panel">
+        <div class="inputs-grid">
+          <div class="in-box"><label class="in-head" for="sev"><span>Severity of delays</span><strong id="lsev"></strong></label><input id="sev" type="range" min="0.8" max="1.6" step="0.1"></div>
+          <div class="in-box"><label class="in-head" for="hold"><span>Longest hold allowed</span><strong id="lhold"></strong></label><input id="hold" type="range" min="0" max="60" step="5"></div>
+          <div class="in-box"><label class="in-head" for="n320"><span>Spare A320s</span><strong id="ln320"></strong></label><input id="n320" type="range" min="0" max="2" step="1"></div>
+          <div class="in-box"><label class="in-head" for="n350"><span>Spare A350s</span><strong id="ln350"></strong></label><input id="n350" type="range" min="0" max="2" step="1"></div>
+          <div class="in-box"><label class="in-head" for="c320"><span>Cost of using an A320 spare</span><strong id="lc320"></strong></label><input id="c320" type="range" min="2000" max="40000" step="1000"></div>
+          <div class="in-box"><label class="in-head" for="c350"><span>Cost of using an A350 spare</span><strong id="lc350"></strong></label><input id="c350" type="range" min="2000" max="40000" step="1000"></div>
+          <div class="in-box"><label class="in-head" for="dc"><span>Cost of delay per minute</span><strong id="ldc"></strong></label><input id="dc" type="range" min="0" max="4" step="0.5"></div>
+          <div class="in-box"><label class="in-head" for="up"><span>Passengers who claim</span><strong id="lup"></strong></label><input id="up" type="range" min="0" max="100" step="5"></div>
+        </div>
+      </div>
+      <div class="rec-banner" id="rec" aria-live="polite"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Cost of each strategy in 2,000 random mornings</h2></div>
+          <div id="mc"></div>
+          <p class="note">Dot: average. Bar: the middle 80% of mornings. The plan is chosen on 400 other mornings, so it is not judged on data it has seen.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Most a spare aircraft may cost</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Type</th><th>Worth up to</th><th>Costs</th><th></th></tr></thead><tbody id="offers"></tbody></table></div>
+          <p class="note">What the spare would save on that flight and the rest of the aircraft's day, compared with the best hold.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Connections if the delays turn out as expected</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Connection</th><th>Passengers</th><th>Needs</th><th>Doing nothing</th><th>With the plan</th></tr></thead><tbody id="links"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Each aircraft's day with the plan</h2></div>
+        <div class="tail-list" id="tails"></div>
+      </div>
+    </div>
+    <div id="view-rules" class="view">
+      <div class="card">
+        <div class="card-head"><h2>Crew duty time with the plan</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Duty</th><th>Normal limit</th><th>Status</th></tr></thead><tbody id="duty"></tbody></table></div>
+        <p class="note">Limits: Regulation (EU) 965/2012, ORO.FTL.205 Table 2, and CS FTL.1.205 for crews with extra pilots. “Extension” means the commander may exceed the limit by up to 2 hours (3 with extra pilots). Beyond that, the flight and the rest of that aircraft's day are cancelled.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>What this can and cannot tell you</h2></div>
+        <ul style="font-size:13px; margin:0; padding-left:18px;">
+          <li>The timetable, passengers, delays and costs are <b>invented</b>. Flight numbers are labels, not real Lufthansa operations.</li>
+          <li>The cost of a minute of delay and of a spare aircraft are assumptions. They decide the answer, so move the sliders.</li>
+          <li>Slots, gates, weekly duty and rest limits, and later flights on the same day are not modelled.</li>
+          <li>EU 261 follows the rules in force; a reform agreed in June 2026 is not included.</li>
+        </ul>
+        <p class="note" id="check"></p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const D = {"params":{"severity":1.0,"claim_uptake":0.45,"delay_cost":{"A320":40,"A350":100},"swap_cost":{"A320":14000,"A350":22000},"standby":{"A320":1,"A350":1},"max_hold":60,"cancel_care":{"A320":180,"A350":320}},"rules":{"exact_rule":[30,0],"buffer_rule":[30,15]},"tails":{"D-AIBA":[{"leg_id":"L01","tail_id":"D-AIBA","seq_on_tail":1,"flight_no":"LH101","origin":"LHR","dest":"MUC","aircraft_type":"A320","sched_dep_min":400,"sched_arr_min":520,"min_turnaround_min":30,"pax_onboard":174,"distance_km":942,"crew_id":"CRW-01","crew_report_min":320,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":135,"extraordinary_exempt":"no","disruption_cause":"Technical (APU & Bleed Valve)","ground_min":null},{"leg_id":"L02","tail_id":"D-AIBA","seq_on_tail":2,"flight_no":"LH204","origin":"MUC","dest":"MAD","aircraft_type":"A320","sched_dep_min":560,"sched_arr_min":710,"min_turnaround_min":30,"pax_onboard":180,"distance_km":1497,"crew_id":"CRW-01","crew_report_min":320,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":40},{"leg_id":"L03","tail_id":"D-AIBA","seq_on_tail":3,"flight_no":"LH205","origin":"MAD","dest":"MUC","aircraft_type":"A320","sched_dep_min":750,"sched_arr_min":900,"min_turnaround_min":30,"pax_onboard":176,"distance_km":1497,"crew_id":"CRW-01","crew_report_min":320,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":40}],"D-AIBB":[{"leg_id":"L04","tail_id":"D-AIBB","seq_on_tail":1,"flight_no":"LH112","origin":"CDG","dest":"MUC","aircraft_type":"A320","sched_dep_min":435,"sched_arr_min":530,"min_turnaround_min":30,"pax_onboard":162,"distance_km":682,"crew_id":"CRW-02","crew_report_min":375,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":65,"extraordinary_exempt":"yes","disruption_cause":"ATC Slot (ATFM Regulation)","ground_min":null},{"leg_id":"L05","tail_id":"D-AIBB","seq_on_tail":2,"flight_no":"LH310","origin":"MUC","dest":"ATH","aircraft_type":"A320","sched_dep_min":565,"sched_arr_min":730,"min_turnaround_min":30,"pax_onboard":182,"distance_km":1518,"crew_id":"CRW-02","crew_report_min":375,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"yes","disruption_cause":"","ground_min":35},{"leg_id":"L06","tail_id":"D-AIBB","seq_on_tail":3,"flight_no":"LH311","origin":"ATH","dest":"MUC","aircraft_type":"A320","sched_dep_min":770,"sched_arr_min":935,"min_turnaround_min":30,"pax_onboard":178,"distance_km":1518,"crew_id":"CRW-02","crew_report_min":375,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"yes","disruption_cause":"","ground_min":40}],"D-AIBC":[{"leg_id":"L07","tail_id":"D-AIBC","seq_on_tail":1,"flight_no":"LH140","origin":"BER","dest":"MUC","aircraft_type":"A320","sched_dep_min":450,"sched_arr_min":520,"min_turnaround_min":30,"pax_onboard":168,"distance_km":463,"crew_id":"CRW-03","crew_report_min":390,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":15,"extraordinary_exempt":"no","disruption_cause":"Minor Boarding Delay","ground_min":null},{"leg_id":"L08","tail_id":"D-AIBC","seq_on_tail":2,"flight_no":"LH418","origin":"MUC","dest":"LIS","aircraft_type":"A320","sched_dep_min":665,"sched_arr_min":850,"min_turnaround_min":30,"pax_onboard":175,"distance_km":1984,"crew_id":"CRW-03","crew_report_min":390,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":145},{"leg_id":"L09","tail_id":"D-AIBC","seq_on_tail":3,"flight_no":"LH419","origin":"LIS","dest":"MUC","aircraft_type":"A320","sched_dep_min":895,"sched_arr_min":1080,"min_turnaround_min":30,"pax_onboard":170,"distance_km":1984,"crew_id":"CRW-03","crew_report_min":390,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":45}],"D-AIBD":[{"leg_id":"L14","tail_id":"D-AIBD","seq_on_tail":1,"flight_no":"LH180","origin":"AMS","dest":"MUC","aircraft_type":"A320","sched_dep_min":440,"sched_arr_min":535,"min_turnaround_min":30,"pax_onboard":154,"distance_km":664,"crew_id":"CRW-06","crew_report_min":380,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":10,"extraordinary_exempt":"no","disruption_cause":"On-Time Window","ground_min":null},{"leg_id":"L15","tail_id":"D-AIBD","seq_on_tail":2,"flight_no":"LH502","origin":"MUC","dest":"IST","aircraft_type":"A320","sched_dep_min":740,"sched_arr_min":910,"min_turnaround_min":30,"pax_onboard":184,"distance_km":1548,"crew_id":"CRW-06","crew_report_min":380,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":205},{"leg_id":"L16","tail_id":"D-AIBD","seq_on_tail":3,"flight_no":"LH503","origin":"IST","dest":"MUC","aircraft_type":"A320","sched_dep_min":955,"sched_arr_min":1125,"min_turnaround_min":30,"pax_onboard":180,"distance_km":1548,"crew_id":"CRW-06","crew_report_min":380,"sectors_planned":3,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":45}],"D-AIBE":[{"leg_id":"L17","tail_id":"D-AIBE","seq_on_tail":1,"flight_no":"LH190","origin":"FCO","dest":"MUC","aircraft_type":"A320","sched_dep_min":460,"sched_arr_min":555,"min_turnaround_min":30,"pax_onboard":166,"distance_km":729,"crew_id":"CRW-07","crew_report_min":400,"sectors_planned":2,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"On-Time","ground_min":null},{"leg_id":"L18","tail_id":"D-AIBE","seq_on_tail":2,"flight_no":"LH604","origin":"MUC","dest":"BCN","aircraft_type":"A320","sched_dep_min":630,"sched_arr_min":760,"min_turnaround_min":30,"pax_onboard":178,"distance_km":1095,"crew_id":"CRW-07","crew_report_min":400,"sectors_planned":2,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":75}],"D-AIXA":[{"leg_id":"L10","tail_id":"D-AIXA","seq_on_tail":1,"flight_no":"LH722","origin":"PEK","dest":"MUC","aircraft_type":"A350","sched_dep_min":-90,"sched_arr_min":550,"min_turnaround_min":55,"pax_onboard":294,"distance_km":7721,"crew_id":"CRW-04","crew_report_min":-150,"sectors_planned":1,"extra_pilots":2,"initial_delay_min":160,"extraordinary_exempt":"no","disruption_cause":"Technical + Inbound Headwind","ground_min":null},{"leg_id":"L11","tail_id":"D-AIXA","seq_on_tail":2,"flight_no":"LH452","origin":"MUC","dest":"LAX","aircraft_type":"A350","sched_dep_min":740,"sched_arr_min":1430,"min_turnaround_min":55,"pax_onboard":312,"distance_km":9616,"crew_id":"CRW-08","crew_report_min":680,"sectors_planned":1,"extra_pilots":1,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":190}],"D-AIXB":[{"leg_id":"L12","tail_id":"D-AIXB","seq_on_tail":1,"flight_no":"LH714","origin":"HND","dest":"MUC","aircraft_type":"A350","sched_dep_min":-255,"sched_arr_min":575,"min_turnaround_min":55,"pax_onboard":288,"distance_km":9359,"crew_id":"CRW-05","crew_report_min":-315,"sectors_planned":1,"extra_pilots":2,"initial_delay_min":25,"extraordinary_exempt":"no","disruption_cause":"Ground Handling","ground_min":null},{"leg_id":"L13","tail_id":"D-AIXB","seq_on_tail":2,"flight_no":"LH410","origin":"MUC","dest":"JFK","aircraft_type":"A350","sched_dep_min":640,"sched_arr_min":1160,"min_turnaround_min":55,"pax_onboard":305,"distance_km":6481,"crew_id":"CRW-09","crew_report_min":580,"sectors_planned":1,"extra_pilots":0,"initial_delay_min":0,"extraordinary_exempt":"no","disruption_cause":"","ground_min":65}]},"conns":[{"conn_id":"C01","inbound_leg":"L01","outbound_leg":"L08","pax_connecting":42,"mct_min":40,"rebook_hotel_eur_per_pax":180,"itinerary_km":1565},{"conn_id":"C02","inbound_leg":"L01","outbound_leg":"L11","pax_connecting":58,"mct_min":45,"rebook_hotel_eur_per_pax":320,"itinerary_km":8760},{"conn_id":"C03","inbound_leg":"L04","outbound_leg":"L08","pax_connecting":35,"mct_min":40,"rebook_hotel_eur_per_pax":180,"itinerary_km":1470},{"conn_id":"C04","inbound_leg":"L04","outbound_leg":"L13","pax_connecting":44,"mct_min":45,"rebook_hotel_eur_per_pax":320,"itinerary_km":5834},{"conn_id":"C05","inbound_leg":"L10","outbound_leg":"L08","pax_connecting":38,"mct_min":45,"rebook_hotel_eur_per_pax":210,"itinerary_km":9657},{"conn_id":"C06","inbound_leg":"L10","outbound_leg":"L15","pax_connecting":46,"mct_min":45,"rebook_hotel_eur_per_pax":210,"itinerary_km":7059},{"conn_id":"C07","inbound_leg":"L07","outbound_leg":"L05","pax_connecting":29,"mct_min":40,"rebook_hotel_eur_per_pax":190,"itinerary_km":1797},{"conn_id":"C08","inbound_leg":"L12","outbound_leg":"L18","pax_connecting":36,"mct_min":45,"rebook_hotel_eur_per_pax":190,"itinerary_km":10443}],"expected":{"1.0":{"means":{"nothing":120514,"exact_rule":103366,"buffer_rule":89435,"holds_only":83653,"best_plan":83653},"plan":{"D-AIBA":[0,false],"D-AIBB":[0,false],"D-AIBC":[60,false],"D-AIBD":[60,false],"D-AIBE":[35,false],"D-AIXA":[0,false],"D-AIXB":[10,false]}},"1.2":{"means":{"nothing":164353,"exact_rule":156451,"buffer_rule":150062,"holds_only":132911,"best_plan":129764},"plan":{"D-AIBA":[0,true],"D-AIBB":[0,false],"D-AIBC":[60,false],"D-AIBD":[60,false],"D-AIBE":[40,false],"D-AIXA":[0,false],"D-AIXB":[20,false]}},"1.4":{"means":{"nothing":214771,"exact_rule":206643,"buffer_rule":198019,"holds_only":194267,"best_plan":174805},"plan":{"D-AIBA":[0,true],"D-AIBB":[0,false],"D-AIBC":[25,false],"D-AIBD":[60,false],"D-AIBE":[45,false],"D-AIXA":[0,false],"D-AIXB":[25,false]}},"1.6":{"means":{"nothing":262192,"exact_rule":251935,"buffer_rule":242619,"holds_only":241587,"best_plan":206596},"plan":{"D-AIBA":[0,true],"D-AIBB":[0,false],"D-AIBC":[30,false],"D-AIBD":[0,false],"D-AIBE":[50,false],"D-AIXA":[0,false],"D-AIXB":[35,false]}}}};
+    const $ = (id) => document.getElementById(id);
+    const T = D.tails, C = D.conns, TN = Object.keys(T), FIRST = {};
+    TN.forEach((t) => { FIRST[T[t][0].leg_id] = T[t][0]; });
+    const eur = (v) => (v < 0 ? "−€" : "€") + Math.round(Math.abs(v)).toLocaleString("en-GB");
+
+    // ---- same model as occ_engine.py; the page compares both on load ----
+    const FDP = [[300,314,720],[315,329,735],[330,344,750],[345,359,765],[360,809,780],[810,839,765],[840,869,750],[870,899,735],[900,929,720],[930,959,705],[960,989,690],[990,1019,675]];
+    function maxFdp(report, sectors, extra) {
+      if (extra) return { 1: 960, 2: 1020 }[extra];
+      const s = ((report % 1440) + 1440) % 1440, row = FDP.find((r) => r[0] <= s && s <= r[1]);
+      return Math.max(540, (row ? row[2] : 660) - 30 * Math.max(0, sectors - 2));
+    }
+    const discretion = (extra) => (extra ? 180 : 120);
+    function eu261(km, delay) {
+      if (delay !== null && delay < 180) return 0;
+      if (km <= 1500) return 250;
+      if (km <= 3500) return 400;
+      return delay !== null && delay < 240 ? 300 : 600;
+    }
+    const rnd = (x) => Math.floor(x + 0.5);
+    function scenario(seed) {
+      let a = seed >>> 0;
+      const u = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0; t = ((t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t) >>> 0; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const g = (sd) => { const x = Math.max(1e-7, u()), y = u(); return sd * Math.sqrt(-2 * Math.log(x)) * Math.cos(2 * Math.PI * y); };
+      const out = {};
+      TN.forEach((t) => T[t].forEach((l) => { const m = Math.max(0.65, Math.min(1.45, 1 + g(0.14))), o = Math.max(0, rnd(g(7))), e = rnd(g(8)); out[l.leg_id] = [m, o, e]; }));
+      return out;
+    }
+    const range = (a, n) => Array.from({ length: n }, (_, i) => scenario(a + i));
+    const TRAIN = range(1, 400), TEST = range(100001, 2000);
+    const initial = (l, p, n) => rnd(l.initial_delay_min * p.severity * (n ? n[l.leg_id][0] : 1));
+    function inboundDelays(p, n) {
+      const o = {};
+      TN.forEach((t) => { const l = T[t][0]; o[l.leg_id] = Math.max(0, initial(l, p, n) + (n ? n[l.leg_id][2] : 0)); });
+      return o;
+    }
+    function runTail(legs, inb, p, n, hold, swap) {
+      let delay = 0, rebooking = 0, care = 0, swapCost = 0, statutory = 0, prev = 0, cancelled = false;
+      let report = legs[0].crew_report_min, sectors = legs[0].sectors_planned;
+      const rows = [], links = [];
+      legs.forEach((l, i) => {
+        const id = l.leg_id, kind = l.aircraft_type, over = n ? n[id][1] : 0, enr = n ? n[id][2] : 0, own = initial(l, p, n);
+        let dep;
+        if (i === 0) dep = own;
+        else if (i === 1 && swap) { dep = own + hold; cancelled = false; report = l.sched_dep_min - 60; sectors = legs.length - 1; swapCost += p.swap_cost[kind]; }
+        else {
+          if (l.crew_id !== legs[i - 1].crew_id) { report = l.crew_report_min; sectors = l.sectors_planned; }
+          dep = Math.max(0, prev - (l.ground_min - l.min_turnaround_min - over)) + own + (i === 1 ? hold : 0);
+        }
+        const limit = maxFdp(report, sectors, l.extra_pilots), duty = l.sched_arr_min + dep - report;
+        cancelled = cancelled || duty > limit + discretion(l.extra_pilots);
+        const arr = Math.max(0, dep + enr);
+        let payable = l.pax_onboard;
+        C.forEach((c) => {
+          if (c.inbound_leg === id) payable -= c.pax_connecting;
+          if (c.outbound_leg === id && !cancelled) {
+            const src = FIRST[c.inbound_leg], transfer = l.sched_dep_min + dep - src.sched_arr_min - inb[c.inbound_leg], missed = transfer < c.mct_min;
+            links.push({ id: c.conn_id, pair: `${src.flight_no} → ${l.flight_no}`, pax: c.pax_connecting, transfer, mct: c.mct_min, missed });
+            if (missed) {
+              payable -= c.pax_connecting; rebooking += c.pax_connecting * c.rebook_hotel_eur_per_pax;
+              if (src.extraordinary_exempt !== "yes") statutory += c.pax_connecting * eu261(c.itinerary_km, null);
+            }
+          }
+        });
+        if (cancelled) care += payable * p.cancel_care[kind]; else delay += arr * p.delay_cost[kind];
+        if (l.extraordinary_exempt !== "yes") statutory += payable * eu261(l.distance_km, cancelled ? null : arr);
+        rows.push({ l, dep, arr, duty, limit, cancelled, hold: i === 1 ? hold : 0, swapped: swap && i >= 1 });
+        prev = arr;
+      });
+      return { cost: delay + rebooking + statutory * p.claim_uptake + care + swapCost, rows, links };
+    }
+    function simulate(plan, p, n) {
+      const inb = inboundDelays(p, n), r = { cost: 0, rows: [], links: [] };
+      TN.forEach((t) => { const [h, s] = plan[t] || [0, false], x = runTail(T[t], inb, p, n, h, s); r.cost += x.cost; r.rows.push(...x.rows); r.links.push(...x.links); });
+      r.missed = r.links.reduce((a, k) => a + (k.missed ? k.pax : 0), 0);
+      return r;
+    }
+    function optimise(p) {
+      const inb = TRAIN.map((n) => inboundDelays(p, n)), plan = {}, offers = [];
+      TN.forEach((t) => {
+        const best = {}, kind = T[t][1].aircraft_type;
+        [false, true].forEach((swap) => {
+          for (let h = 0; h <= p.max_hold; h += 5) {
+            const mean = TRAIN.reduce((a, n, i) => a + runTail(T[t], inb[i], p, n, h, swap).cost, 0) / TRAIN.length;
+            if (!best[swap] || mean < best[swap][0] - 1e-9) best[swap] = [mean, h];
+          }
+        });
+        plan[t] = [best[false][1], false];
+        offers.push({ tail: t, flight: T[t][1].flight_no, type: kind, hold: best[true][1], worth: best[false][0] - best[true][0] + p.swap_cost[kind] });
+      });
+      const holdsOnly = { ...plan };
+      offers.sort((a, b) => b.worth - a.worth);
+      Object.entries(p.standby).forEach(([kind, count]) => offers.filter((o) => o.type === kind && o.worth > p.swap_cost[kind]).slice(0, count).forEach((o) => { plan[o.tail] = [o.hold, true]; }));
+      return { plan, holdsOnly, offers };
+    }
+    function rule(p, limit, margin) {
+      const now = simulate({}, p, null).links, plan = {};
+      TN.forEach((t) => {
+        const need = now.filter((k) => k.missed && C.find((c) => c.conn_id === k.id).outbound_leg === T[t][1].leg_id).map((k) => k.mct - k.transfer).filter((x) => x <= limit);
+        plan[t] = [need.length ? Math.min(Math.max(...need) + margin, p.max_hold) : 0, false];
+      });
+      return plan;
+    }
+    function judge(plan, p) {
+      const rs = TEST.map((n) => simulate(plan, p, n)), costs = rs.map((r) => r.cost), s = [...costs].sort((a, b) => a - b), N = s.length;
+      return { costs, mean: costs.reduce((a, b) => a + b, 0) / N, p10: s[Math.floor(N / 10)], p90: s[Math.floor(9 * N / 10)], missed: rs.reduce((a, r) => a + r.missed, 0) / N };
+    }
+    function study(p) {
+      const o = optimise(p);
+      const plans = { nothing: {}, exact_rule: rule(p, ...D.rules.exact_rule), buffer_rule: rule(p, ...D.rules.buffer_rule), holds_only: o.holdsOnly, best_plan: o.plan }, res = {};
+      Object.entries(plans).forEach(([k, v]) => { res[k] = judge(v, p); });
+      return { ...o, plans, res };
+    }
+
+    // ---- page ----
+    const LABEL = { nothing: "Do nothing", exact_rule: "Wait the exact minutes", buffer_rule: "Wait, plus 15 min margin", holds_only: "Best holds", best_plan: "Best holds + spares" };
+    const COL = { nothing: "#dc2626", exact_rule: "#d97706", buffer_rule: "#a16207", holds_only: "#0284c7", best_plan: "#059669" };
+    const P0 = D.params;
+    function init() {
+      Object.entries({ sev: P0.severity, hold: P0.max_hold, n320: P0.standby.A320, n350: P0.standby.A350, c320: P0.swap_cost.A320, c350: P0.swap_cost.A350, dc: 1, up: P0.claim_uptake * 100 }).forEach(([k, v]) => { $(k).value = v; });
+    }
+    function params() {
+      const v = (id) => Number($(id).value);
+      return { ...P0, severity: v("sev"), max_hold: v("hold"), standby: { A320: v("n320"), A350: v("n350") }, swap_cost: { A320: v("c320"), A350: v("c350") },
+        delay_cost: { A320: P0.delay_cost.A320 * v("dc"), A350: P0.delay_cost.A350 * v("dc") }, claim_uptake: v("up") / 100 };
+    }
+    function labels(p) {
+      $("lsev").textContent = p.severity.toFixed(1) + "×"; $("lhold").textContent = p.max_hold + " min"; $("ln320").textContent = p.standby.A320; $("ln350").textContent = p.standby.A350;
+      $("lc320").textContent = eur(p.swap_cost.A320); $("lc350").textContent = eur(p.swap_cost.A350); $("ldc").textContent = `€${p.delay_cost.A320} / €${p.delay_cost.A350}`; $("lup").textContent = Math.round(p.claim_uptake * 100) + "%";
+    }
+    function draw() {
+      const p = params(), s = study(p), r = s.res, base = r.nothing.mean, saved = base - r.best_plan.mean;
+      const holds = TN.filter((t) => s.plan[t][0]).map((t) => `<b>${T[t][1].flight_no}</b> to ${T[t][1].dest} by ${s.plan[t][0]} min`), spares = TN.filter((t) => s.plan[t][1]).map((t) => `<b>${T[t][1].flight_no}</b> to ${T[t][1].dest}`);
+      $("rec").innerHTML = `<h3>Recommended plan: saves ${eur(saved)} on average</h3><ul><li>Hold: ${holds.join(", ") || "no flight"}.</li><li>Spare aircraft: ${spares.join(", ") || "none; no available spare saves more than it costs"}.</li></ul>`;
+      const share = saved > 0 ? Math.round(100 * (base - r.buffer_rule.mean) / saved) : 0;
+      $("kpis").innerHTML = [["", "Average cost, doing nothing", eur(base), "2,000 random mornings"], ["k-green", "Average cost with the plan", eur(r.best_plan.mean), `${eur(saved)} less`],
+        ["k-amber", "Passengers missing a connection", r.best_plan.missed.toFixed(0), `${r.nothing.missed.toFixed(0)} when doing nothing`], ["", "Rule of thumb gets you", saved > 0 ? share + "%" : "–", "of the plan's saving: wait, plus a 15 min margin"]]
+        .map(([c, l, v, sub]) => `<div class="kpi ${c}"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${sub}</div></div>`).join("");
+      const top = Math.max(1, ...Object.values(r).map((x) => x.p90));
+      $("mc").innerHTML = Object.entries(r).map(([k, x]) => `<div class="mc-row"><strong>${LABEL[k]}</strong><div class="mc-track"><div class="mc-band" style="left:${100 * x.p10 / top}%;width:${100 * (x.p90 - x.p10) / top}%;background:${COL[k]}"></div><div class="mc-dot" style="left:${100 * x.mean / top}%;background:${COL[k]}"></div></div><span><b>${eur(x.mean)}</b> (${eur(x.p10)} to ${eur(x.p90)})</span></div>`).join("");
+      $("offers").innerHTML = s.offers.filter((o) => o.worth >= 50).map((o) => { const c = p.swap_cost[o.type], used = s.plan[o.tail][1]; return `<tr><td><b>${o.flight}</b></td><td>${o.type}</td><td>${eur(o.worth)}</td><td>${eur(c)}</td><td><span class="pill ${used ? "p-green" : "p-amber"}">${used ? "Use" : o.worth > c ? "No spare left" : "Too expensive"}</span></td></tr>`; }).join("") || '<tr><td colspan="5">A spare would save nothing here.</td></tr>';
+      const a = simulate({}, p, null), b = simulate(s.plan, p, null), pill = (k) => (k ? `<span class="pill ${k.missed ? "p-red" : "p-green"}">${k.transfer} min, ${k.missed ? "missed" : "made"}</span>` : '<span class="pill p-red">flight cancelled</span>');
+      $("links").innerHTML = C.map((c) => { const x = a.links.find((k) => k.id === c.conn_id), y = b.links.find((k) => k.id === c.conn_id), out = TN.map((t) => T[t][1]).find((l) => l.leg_id === c.outbound_leg); return `<tr><td><b>${FIRST[c.inbound_leg].flight_no} → ${out.flight_no}</b></td><td>${c.pax_connecting}</td><td>${c.mct_min} min</td><td>${pill(x)}</td><td>${pill(y)}</td></tr>`; }).join("");
+      $("tails").innerHTML = TN.map((t) => `<div class="tail-row"><div><strong>${t}</strong><div class="kpi-sub">${T[t][0].aircraft_type} · ${T[t][0].disruption_cause}</div></div><div class="legs-chain">${b.rows.filter((x) => x.l.tail_id === t).map((x) => `<div class="leg-strip ${x.cancelled ? "ftl" : x.swapped ? "swapped" : x.arr >= 15 ? "late" : ""}"><div class="leg-top"><span>${x.l.flight_no} ${x.l.origin}→${x.l.dest}</span><span>${x.cancelled ? "CANCELLED" : "+" + x.arr + " min"}</span></div><div class="kpi-sub">${[x.swapped ? "spare aircraft" : "", x.hold ? `held ${x.hold} min` : ""].filter(Boolean).join(", ") || x.l.pax_onboard + " passengers"}</div></div>`).join("")}</div></div>`).join("");
+      const hm = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+      $("duty").innerHTML = b.rows.map((x) => `<tr><td><b>${x.l.flight_no}</b> ${x.l.origin}→${x.l.dest}</td><td>${hm(x.duty)}</td><td>${hm(x.limit)}${x.l.extra_pilots ? ` (${x.l.extra_pilots} extra pilot${x.l.extra_pilots > 1 ? "s" : ""})` : ""}</td><td><span class="pill ${x.cancelled ? "p-red" : x.duty > x.limit ? "p-amber" : "p-green"}">${x.cancelled ? "Cancelled" : x.duty > x.limit ? "Extension" : "Within limit"}</span></td></tr>`).join("");
+    }
+    function selfCheck() {
+      const bad = [];
+      Object.entries(D.expected).forEach(([sev, e]) => {
+        const s = study({ ...P0, severity: Number(sev) });
+        Object.entries(e.means).forEach(([k, v]) => { if (Math.abs(s.res[k].mean - v) > 1) bad.push(`${sev}/${k}`); });
+        if (JSON.stringify(s.plan) !== JSON.stringify(e.plan)) bad.push(`${sev}/plan`);
+      });
+      $("check").textContent = bad.length ? "Warning: this page and the Python model disagree on " + bad.join(", ") : "Self-check passed: this page reproduces the Python results for all four severities.";
+    }
+    document.querySelectorAll(".view-tabs button").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".view-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
+    }));
+    let timer;
+    document.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { labels(params()); clearTimeout(timer); timer = setTimeout(draw, 150); }));
+    init(); labels(params()); draw(); setTimeout(selfCheck, 50);
+  </script>
+</body>
+</html>
