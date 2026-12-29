@@ -541,7 +541,7 @@ function renderOptimizer() {
     <div class="kpi-card"><div class="kpi-title">Unprotected Mean Risk</div><div class="kpi-val">${(c.unprotected_mean_risk * 100).toFixed(1)}%</div><div class="kpi-sub">${c.unprotected_population_impacted.toLocaleString()} exposure points</div></div>
     <div class="kpi-card"><div class="kpi-title">Alphabetical Dispatch</div><div class="kpi-val">${(c.naive_dispatch_mean_risk * 100).toFixed(1)}%</div><div class="kpi-sub">${c.naive_population_impacted.toLocaleString()} exposure points</div></div>
     <div class="kpi-card"><div class="kpi-title">Optimized Dispatch</div><div class="kpi-val" style="color:#22c55e">${(c.optimized_mean_risk * 100).toFixed(1)}%</div><div class="kpi-sub">-${c.risk_reduction_vs_unprotected_pct}% vs. unprotected</div></div>
-    <div class="kpi-card"><div class="kpi-title">Weighted Risk Cut</div><div class="kpi-val" style="color:#38bdf8">${c.weighted_risk_cut_optimized_pct}%</div><div class="kpi-sub">Alphabetical ${c.weighted_risk_cut_naive_pct}% · highest risk first ${c.weighted_risk_cut_worst_first_pct}%</div></div>
+    <div class="kpi-card"><div class="kpi-title">Weighted Risk Cut</div><div class="kpi-val" style="color:#38bdf8">${c.weighted_risk_cut_optimized_pct}%</div><div class="kpi-sub">Most important first ${c.weighted_risk_cut_importance_first_pct}%${c.importance_first_same_plan && c.weighted_risk_cut_optimized_pct ? " (same plan)" : ""} · alphabetical ${c.weighted_risk_cut_naive_pct}% · highest risk first ${c.weighted_risk_cut_worst_first_pct}%</div></div>
   `;
 
   $("dispatchTable").querySelector("tbody").innerHTML = opt.dispatch_sequence.length
